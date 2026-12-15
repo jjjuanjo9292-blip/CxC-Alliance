@@ -1,0 +1,3331 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❄️🔥 Last War S2 - Polar Survival Guide (Week 1)</title>
+  <!-- Optional Google Fonts with safe system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & POLAR / FURNACE THEME
+       ========================================================================== */
+    :root {
+      --bg-deep: #040d18;
+      --bg-mid: #071526;
+      --bg-card: rgba(15, 41, 66, 0.66);
+      --bg-inner: rgba(4, 13, 24, 0.62);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --fire: #ff7043;
+      --heat: #ffd54f;
+      --ice: #29b6f6;
+      --emerald: #34d399;
+      --danger: #ef4444;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                   'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: radial-gradient(circle at top center, #241e26 0%, #0f2942 48%, #040d18 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      transition: background 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    body.mode-blizzard {
+      background: radial-gradient(circle at top center, #0c3559 0%, #071526 55%, #020810 100%);
+      box-shadow: inset 0 0 90px rgba(41, 182, 246, 0.42);
+    }
+
+    /* Fullscreen Canvases */
+    #snowCanvas,
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 0; }
+    #confettiCanvas { z-index: 90; }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & LANGUAGE SELECTOR BAR
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 21, 38, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+
+    .brand span.accent {
+      color: var(--ice);
+    }
+
+    .weather-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 112, 67, 0.55);
+      background: linear-gradient(135deg, rgba(255, 112, 67, 0.25), rgba(255, 213, 79, 0.18));
+      color: var(--heat);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .weather-btn:hover { transform: scale(1.04); }
+    .weather-btn:active { transform: scale(0.96); }
+
+    body.mode-blizzard .weather-btn {
+      border-color: rgba(41, 182, 246, 0.7);
+      background: rgba(41, 182, 246, 0.22);
+      color: #bae6fd;
+    }
+
+    /* Language Selector Strip */
+    .lang-bar {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 8px 0 10px;
+    }
+
+    .lang-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(41, 182, 246, 0.4) transparent;
+    }
+
+    .lang-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--ice);
+      color: #fff;
+      background: rgba(41, 182, 246, 0.15);
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--fire), #f59e0b);
+      border-color: var(--heat);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 112, 67, 0.45);
+    }
+
+    /* ==========================================================================
+       HERO BANNER & QUICK NAV
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      padding: 44px 0 36px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(41, 182, 246, 0.14);
+      border: 1px solid rgba(41, 182, 246, 0.35);
+      color: var(--ice);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 4.5vw, 3.25rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--heat), var(--fire), var(--ice));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--text-muted);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 112, 67, 0.2);
+      border-color: var(--fire);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       SECTIONS & GLASS CARDS
+       ========================================================================== */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+      padding-bottom: 64px;
+    }
+
+    section {
+      scroll-margin-top: 120px;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--heat);
+      margin-bottom: 6px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(41, 182, 246, 0.38);
+    }
+
+    .furnace-glow {
+      box-shadow: 0 0 36px rgba(255, 112, 67, 0.18), inset 0 0 24px rgba(255, 213, 79, 0.06);
+      border-color: rgba(255, 112, 67, 0.32);
+    }
+
+    body.mode-blizzard .furnace-glow {
+      box-shadow: 0 0 36px rgba(41, 182, 246, 0.25), inset 0 0 24px rgba(41, 182, 246, 0.08);
+      border-color: rgba(41, 182, 246, 0.45);
+    }
+
+    /* Grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .glass-card { padding: 18px; }
+    }
+
+    /* Roadmap Step Cards */
+    .step-card {
+      text-align: center;
+      border-top: 4px solid var(--fire);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .step-card.step-2 { border-top-color: var(--ice); }
+    .step-card.step-3 { border-top-color: var(--heat); }
+    .step-card.step-4 { border-top-color: var(--emerald); }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      background: rgba(255, 112, 67, 0.2);
+      color: var(--fire);
+      border: 1px solid rgba(255, 112, 67, 0.45);
+    }
+    .step-2 .step-num { background: rgba(41, 182, 246, 0.2); color: var(--ice); border-color: rgba(41, 182, 246, 0.45); }
+    .step-3 .step-num { background: rgba(255, 213, 79, 0.2); color: var(--heat); border-color: rgba(255, 213, 79, 0.45); }
+    .step-4 .step-num { background: rgba(52, 211, 153, 0.2); color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); }
+
+    .step-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .step-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Resource Cards */
+    .res-card {
+      border-inline-start: 4px solid var(--ice);
+    }
+    .res-card.coal {
+      border-inline-start-color: var(--fire);
+    }
+
+    .res-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .res-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      background: rgba(41, 182, 246, 0.16);
+      border: 1px solid rgba(41, 182, 246, 0.4);
+      flex-shrink: 0;
+    }
+
+    .res-card.coal .res-icon {
+      background: rgba(255, 112, 67, 0.16);
+      border-color: rgba(255, 112, 67, 0.4);
+    }
+
+    .res-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ice);
+    }
+    .res-card.coal .res-tag { color: var(--fire); }
+
+    .res-header h3 {
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .inner-box {
+      background: var(--bg-inner);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .inner-box h4 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--heat);
+      margin-bottom: 10px;
+    }
+
+    .styled-list {
+      padding-inline-start: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Red Combat Alert Box */
+    .alert-box {
+      margin-top: 26px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--danger);
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.92), rgba(153, 27, 27, 0.82));
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      animation: alertPulse 2.2s infinite;
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+
+    .alert-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .alert-box h3 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fecaca;
+      margin-bottom: 6px;
+    }
+
+    .alert-box p {
+      font-size: 0.92rem;
+      color: #fee2e2;
+    }
+
+    @media (max-width: 600px) {
+      .alert-box { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* Building Cards & SVG Showcase */
+    .svg-stage {
+      background: var(--bg-inner);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+      min-height: 140px;
+    }
+
+    .float-anim {
+      animation: floatY 4s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .gold-rule {
+      background: rgba(255, 213, 79, 0.14);
+      border: 1px solid rgba(255, 213, 79, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--heat);
+      font-weight: 700;
+      font-size: 0.86rem;
+      list-style: none;
+      margin-inline-start: -16px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE TITANIUM CALCULATOR
+       ========================================================================== */
+    .calc-wrap {
+      margin-top: 28px;
+    }
+
+    .calc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 22px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(255, 213, 79, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.35);
+      color: var(--heat);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-pill input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--fire);
+      cursor: pointer;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    .factory-row {
+      background: var(--bg-inner);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .factory-row.pass-row {
+      background: rgba(255, 213, 79, 0.08);
+      border-color: rgba(255, 213, 79, 0.35);
+    }
+
+    .factory-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .lvl-badge {
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(41, 182, 246, 0.2);
+      color: var(--ice);
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .unlock-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--heat), var(--fire));
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 112, 67, 0.7);
+    }
+
+    .calc-results {
+      background: rgba(4, 13, 24, 0.78);
+      border: 1px solid rgba(41, 182, 246, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stat-box {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: rgba(41, 182, 246, 0.1);
+      border: 1px solid rgba(41, 182, 246, 0.3);
+    }
+
+    .stat-box.day {
+      background: rgba(255, 112, 67, 0.1);
+      border-color: rgba(255, 112, 67, 0.35);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ice);
+      text-transform: uppercase;
+    }
+    .stat-box.day .stat-label { color: var(--heat); }
+
+    .stat-val {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .calc-tip {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    /* ==========================================================================
+       ALLIANCE FURNACE & INTERACTIVE SIMULATOR
+       ========================================================================== */
+    .furnace-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .furnace-grid { grid-template-columns: 1fr; }
+    }
+
+    .reasons-box {
+      margin-top: 18px;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(255, 112, 67, 0.2), rgba(255, 213, 79, 0.1));
+      border: 1px solid rgba(255, 213, 79, 0.45);
+    }
+
+    .reasons-box h4 {
+      color: var(--heat);
+      font-size: 0.98rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .sim-panel {
+      text-align: center;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      border: 1px solid var(--fire);
+      background: rgba(255, 112, 67, 0.22);
+      color: var(--heat);
+    }
+
+    .status-pill.off {
+      border-color: #64748b;
+      background: rgba(100, 116, 139, 0.25);
+      color: #cbd5e1;
+    }
+
+    .status-pill.overdrive {
+      border-color: var(--heat);
+      background: rgba(255, 213, 79, 0.3);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 213, 79, 0.6);
+    }
+
+    .dome-svg-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0;
+    }
+
+    #heatDomeCircle {
+      transition: r 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, stroke-width 0.4s ease;
+    }
+
+    .temp-readout {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      margin-top: -6px;
+    }
+
+    .coal-meter {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: start;
+      margin-top: 14px;
+    }
+
+    .coal-meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--heat));
+      transition: width 0.4s ease;
+    }
+
+    .coal-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      grid-column: span 2;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--fire), #f59e0b);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 112, 67, 0.35);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-secondary.active-overdrive {
+      border-color: var(--heat);
+      background: rgba(255, 213, 79, 0.22);
+      color: var(--heat);
+    }
+
+    /* ==========================================================================
+       CHECKLIST
+       ========================================================================== */
+    .check-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      text-decoration: underline;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .reset-link:hover { color: #fff; }
+
+    .congrats-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      text-align: center;
+    }
+    .congrats-box h4 {
+      color: var(--emerald);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .congrats-box p {
+      font-size: 0.84rem;
+      color: #d1fae5;
+      margin-top: 4px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 720px) {
+      .checklist-grid { grid-template-columns: 1fr; }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inner);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .check-item:hover { border-color: rgba(41, 182, 246, 0.45); }
+    .check-item.done {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .check-item input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item span {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+    .check-item.done span {
+      text-decoration: line-through;
+      color: #a7f3d0;
+    }
+
+    /* ==========================================================================
+       FOOTER & TOAST
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border-soft);
+      background: rgba(4, 13, 24, 0.88);
+      padding: 36px 16px;
+      text-align: center;
+    }
+
+    .footer-motto {
+      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--ice), #2563eb);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(41, 182, 246, 0.3);
+      transition: transform 0.2s ease;
+    }
+    .copy-btn:hover { transform: scale(1.04); }
+    .copy-btn:active { transform: scale(0.96); }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255, 213, 79, 0.55);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      max-width: 340px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+
+<body>
+  <!-- Animated Snow & Confetti Canvases -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastIcon">🔥</span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- STICKY TOP HEADER + 9-LANGUAGE SELECTOR -->
+    <header class="top-header">
+      <div class="container">
+        <div class="header-row">
+          <div class="brand">
+            <span>❄️🔥</span>
+            <span>LAST WAR <span class="accent">S2</span></span>
+          </div>
+
+          <button id="weatherToggle" type="button" class="weather-btn">
+            <span id="weatherIcon">🔥</span>
+            <span id="weatherLabel" data-i18n="modeWarm">Modo Horno Encendido</span>
+          </button>
+        </div>
+
+        <div class="lang-bar">
+          <div id="langList" class="lang-list" role="tablist" aria-label="Language Selector"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge" data-i18n="heroBadge">🛡️ Operación Ártica • Alianza Preparada</div>
+        <h1>
+          <span data-i18n="heroTitlePre">❄️🔥 MANUAL DE SUPERVIVENCIA POLAR:</span>
+          <span class="gradient-text" data-i18n="heroTitleHighlight">LAST WAR S2</span> 🔥❄️
+        </h1>
+        <p class="hero-sub" data-i18n="heroSub"></p>
+
+        <nav class="quick-nav" aria-label="Quick Navigation">
+          <a href="#roadmap" class="nav-pill" data-i18n="navRoadmap">🗺️ Ruta</a>
+          <a href="#resources" class="nav-pill" data-i18n="navResources">⛏️ Recursos</a>
+          <a href="#buildings" class="nav-pill" data-i18n="navBuildings">🏗️ Edificios</a>
+          <a href="#calculator" class="nav-pill" data-i18n="navCalc">🧮 Calculadora</a>
+          <a href="#alliance-furnace" class="nav-pill" data-i18n="navFurnace">🏰 Horno Alianza</a>
+          <a href="#checklist" class="nav-pill" data-i18n="navChecklist">✅ Checklist</a>
+        </nav>
+      </div>
+    </section>
+
+    <main class="container">
+      <!-- 1. 4-STEP WEEK 1 SURVIVAL ROADMAP -->
+      <section id="roadmap">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="roadKicker"></span>
+          <h2 data-i18n="roadTitle"></h2>
+          <p data-i18n="roadSub"></p>
+        </div>
+
+        <div class="grid-4">
+          <article class="glass-card furnace-glow step-card step-1">
+            <div class="step-num">1</div>
+            <h3 data-i18n="step1Title"></h3>
+            <p data-i18n="step1Desc"></p>
+          </article>
+          <article class="glass-card furnace-glow step-card step-2">
+            <div class="step-num">2</div>
+            <h3 data-i18n="step2Title"></h3>
+            <p data-i18n="step2Desc"></p>
+          </article>
+          <article class="glass-card furnace-glow step-card step-3">
+            <div class="step-num">3</div>
+            <h3 data-i18n="step3Title"></h3>
+            <p data-i18n="step3Desc"></p>
+          </article>
+          <article class="glass-card furnace-glow step-card step-4">
+            <div class="step-num">4</div>
+            <h3 data-i18n="step4Title"></h3>
+            <p data-i18n="step4Desc"></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. SEASONAL RESOURCES (TITANIUM ALLOY & COAL) -->
+      <section id="resources">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="resKicker"></span>
+          <h2 data-i18n="resTitle"></h2>
+          <p data-i18n="resSub"></p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Titanium Alloy -->
+          <article class="glass-card res-card">
+            <div class="res-header">
+              <div class="res-icon">⚙️</div>
+              <div>
+                <div class="res-tag" data-i18n="titTag"></div>
+                <h3 data-i18n="titTitle"></h3>
+              </div>
+            </div>
+
+            <div class="inner-box">
+              <h4 data-i18n="whatFor"></h4>
+              <ul id="titUsesList" class="styled-list"></ul>
+            </div>
+
+            <div class="inner-box">
+              <h4 data-i18n="howToGet"></h4>
+              <ul id="titGetList" class="styled-list"></ul>
+            </div>
+          </article>
+
+          <!-- Coal -->
+          <article class="glass-card res-card coal">
+            <div class="res-header">
+              <div class="res-icon">🔥</div>
+              <div>
+                <div class="res-tag" data-i18n="coalTag"></div>
+                <h3 data-i18n="coalTitle"></h3>
+              </div>
+            </div>
+
+            <div class="inner-box">
+              <h4 data-i18n="whatFor"></h4>
+              <ul id="coalUsesList" class="styled-list"></ul>
+            </div>
+
+            <div class="inner-box">
+              <h4 data-i18n="howToGet"></h4>
+              <ul id="coalGetList" class="styled-list"></ul>
+            </div>
+          </article>
+        </div>
+
+        <!-- High-Visibility Red Combat Alert Box -->
+        <div class="alert-box">
+          <div class="alert-icon">🚨</div>
+          <div>
+            <h3 data-i18n="alertTitle"></h3>
+            <p data-i18n="alertBody"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. NEW BUILDINGS + INTERACTIVE TITANIUM CALCULATOR -->
+      <section id="buildings">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="bldKicker"></span>
+          <h2 data-i18n="bldTitle"></h2>
+          <p data-i18n="bldSub"></p>
+        </div>
+
+        <div class="grid-3">
+          <!-- Titanium Alloy Factory -->
+          <article class="glass-card">
+            <div class="svg-stage">
+              <svg viewBox="0 0 150 115" width="140" height="108" class="float-anim" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Titanium Alloy Factory">
+                <ellipse cx="75" cy="100" rx="58" ry="10" fill="#020810" opacity="0.65"/>
+                <path d="M25 52 L75 30 L125 52 L125 90 L75 106 L25 90 Z" fill="#1e3a5f" stroke="#29B6F6" stroke-width="2"/>
+                <path d="M25 52 L75 72 L125 52" fill="#0F2942" stroke="#29B6F6" stroke-width="2"/>
+                <path d="M20 52 L75 22 L130 52 L75 72 Z" fill="#D84315" stroke="#FF7043" stroke-width="2"/>
+                <rect x="90" y="10" width="15" height="30" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="98" cy="7" r="5" fill="#cbd5e1" opacity="0.45"/>
+                <rect x="38" y="66" width="24" height="20" rx="4" fill="#FFD54F" stroke="#FF7043" stroke-width="2"/>
+                <path d="M43 76 H57" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="98" cy="75" r="10" fill="#0F2942" stroke="#29B6F6" stroke-width="2.5"/>
+                <circle cx="98" cy="75" r="3.5" fill="#29B6F6"/>
+              </svg>
+            </div>
+            <h3 data-i18n="b1Title" style="margin-bottom: 12px; font-weight: 900;"></h3>
+            <ul id="b1List" class="styled-list"></ul>
+          </article>
+
+          <!-- High-Temperature Furnace -->
+          <article class="glass-card">
+            <div class="svg-stage">
+              <svg viewBox="0 0 150 115" width="140" height="108" class="float-anim" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="High-Temperature Furnace">
+                <ellipse cx="75" cy="100" rx="50" ry="10" fill="#020810" opacity="0.65"/>
+                <rect x="48" y="34" width="54" height="62" rx="10" fill="#1e293b" stroke="#FF7043" stroke-width="2.5"/>
+                <rect x="58" y="48" width="34" height="34" rx="6" fill="#FF7043"/>
+                <path d="M75 52 C82 61 85 67 82 75 C80 80 70 80 68 75 C65 67 68 61 75 52 Z" fill="#FFD54F"/>
+                <path d="M48 50 H34 V82 H48" stroke="#64748b" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M102 50 H116 V82 H102" stroke="#64748b" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M56 34 L62 18 H88 L94 34 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                <path d="M75 3 C81 10 83 15 79 18 H71 C67 15 69 10 75 3 Z" fill="#FF7043"/>
+                <path d="M75 8 C78 12 79 15 77 18 H73 C71 15 72 12 75 8 Z" fill="#FFD54F"/>
+              </svg>
+            </div>
+            <h3 data-i18n="b2Title" style="margin-bottom: 12px; font-weight: 900;"></h3>
+            <ul id="b2List" class="styled-list"></ul>
+          </article>
+
+          <!-- Temporary Military Buildings -->
+          <article class="glass-card">
+            <div class="svg-stage">
+              <svg viewBox="0 0 150 115" width="140" height="108" class="float-anim" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Temporary Military Buildings">
+                <ellipse cx="75" cy="100" rx="52" ry="10" fill="#020810" opacity="0.65"/>
+                <path d="M75 12 L114 27 V58 C114 80 96 95 75 102 C54 95 36 80 36 58 V27 L75 12 Z" fill="#0F2942" stroke="#FFD54F" stroke-width="2.5"/>
+                <path d="M75 24 L84 46 V70 H66 V46 L75 24 Z" fill="#e2e8f0" stroke="#FF7043" stroke-width="2"/>
+                <path d="M66 62 L57 72 H66 Z" fill="#FF7043"/>
+                <path d="M84 62 L93 72 H84 Z" fill="#FF7043"/>
+                <circle cx="75" cy="48" r="4.5" fill="#29B6F6"/>
+                <path d="M70 70 L75 85 L80 70 Z" fill="#FFD54F"/>
+                <rect x="88" y="12" width="46" height="22" rx="11" fill="#FF7043"/>
+                <text x="111" y="27" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">+15%</text>
+              </svg>
+            </div>
+            <h3 data-i18n="b3Title" style="margin-bottom: 12px; font-weight: 900;"></h3>
+            <ul id="b3List" class="styled-list"></ul>
+          </article>
+        </div>
+
+        <!-- INTERACTIVE TITANIUM CALCULATOR -->
+        <div id="calculator" class="glass-card furnace-glow calc-wrap">
+          <div class="calc-top">
+            <div>
+              <span class="section-kicker" data-i18n="calcKicker"></span>
+              <h3 data-i18n="calcTitle" style="font-size: 1.4rem; font-weight: 900;"></h3>
+              <p data-i18n="calcSub" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;"></p>
+            </div>
+            <label class="toggle-pill">
+              <input id="passToggle" type="checkbox" />
+              <span data-i18n="calcPassToggle"></span>
+            </label>
+          </div>
+
+          <div class="calc-grid">
+            <div>
+              <div class="factory-row">
+                <div class="factory-meta">
+                  <strong id="fLabel1"></strong>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span id="badge-f1" class="unlock-badge hidden"></span>
+                    <span class="lvl-badge"><span data-i18n="lvlShort"></span> <span id="val-f1">15</span></span>
+                  </div>
+                </div>
+                <input id="slider-f1" type="range" min="0" max="30" value="15" />
+              </div>
+
+              <div class="factory-row">
+                <div class="factory-meta">
+                  <strong id="fLabel2"></strong>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span id="badge-f2" class="unlock-badge hidden"></span>
+                    <span class="lvl-badge"><span data-i18n="lvlShort"></span> <span id="val-f2">10</span></span>
+                  </div>
+                </div>
+                <input id="slider-f2" type="range" min="0" max="30" value="10" />
+              </div>
+
+              <div class="factory-row">
+                <div class="factory-meta">
+                  <strong id="fLabel3"></strong>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span id="badge-f3" class="unlock-badge hidden"></span>
+                    <span class="lvl-badge"><span data-i18n="lvlShort"></span> <span id="val-f3">0</span></span>
+                  </div>
+                </div>
+                <input id="slider-f3" type="range" min="0" max="30" value="0" />
+              </div>
+
+              <div class="factory-row">
+                <div class="factory-meta">
+                  <strong id="fLabel4"></strong>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span id="badge-f4" class="unlock-badge hidden"></span>
+                    <span class="lvl-badge"><span data-i18n="lvlShort"></span> <span id="val-f4">0</span></span>
+                  </div>
+                </div>
+                <input id="slider-f4" type="range" min="0" max="30" value="0" />
+              </div>
+
+              <div id="box-f5" class="factory-row pass-row hidden">
+                <div class="factory-meta">
+                  <strong id="fLabel5" style="color: var(--heat);"></strong>
+                  <span class="lvl-badge" style="background: rgba(255,213,79,0.2); color: var(--heat);">
+                    <span data-i18n="lvlShort"></span> <span id="val-f5">10</span>
+                  </span>
+                </div>
+                <input id="slider-f5" type="range" min="0" max="30" value="10" />
+              </div>
+            </div>
+
+            <div class="calc-results">
+              <div class="stat-box">
+                <div class="stat-label" data-i18n="calcPerHour"></div>
+                <div class="stat-val"><span id="totalHour">18,000</span> <span style="font-size:1rem; color:var(--ice);">/h</span></div>
+              </div>
+              <div class="stat-box day">
+                <div class="stat-label" data-i18n="calcPerDay"></div>
+                <div class="stat-val"><span id="totalDay">432,000</span> <span style="font-size:1rem; color:var(--heat);">/24h</span></div>
+              </div>
+              <div class="calc-tip" data-i18n="calcTip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ALLIANCE FURNACE + INTERACTIVE SIMULATOR -->
+      <section id="alliance-furnace">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="afKicker"></span>
+          <h2 data-i18n="afTitle"></h2>
+          <p data-i18n="afSub"></p>
+        </div>
+
+        <div class="furnace-grid">
+          <article class="glass-card">
+            <h3 data-i18n="afHowTitle" style="color: var(--heat); font-size: 1.15rem; font-weight: 900; margin-bottom: 14px;"></h3>
+            <ul id="afPointsList" class="styled-list"></ul>
+
+            <div class="reasons-box">
+              <h4 data-i18n="afReasonsTitle"></h4>
+              <ol id="afReasonsList" class="styled-list"></ol>
+            </div>
+          </article>
+
+          <!-- Interactive Alliance Furnace Panel Simulator -->
+          <article class="glass-card furnace-glow sim-panel">
+            <div class="sim-header">
+              <strong data-i18n="simTitle" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;"></strong>
+              <span id="furnaceStatusBadge" class="status-pill">🔥 BURNING</span>
+            </div>
+
+            <!-- Alliance Furnace with Glowing Protective Heat Dome SVG -->
+            <div class="dome-svg-wrap">
+              <svg viewBox="0 0 240 155" width="240" height="155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Alliance Furnace Heat Dome">
+                <defs>
+                  <radialGradient id="domeGrad" cx="50%" cy="65%" r="55%">
+                    <stop offset="0%" stop-color="#FFD54F" stop-opacity="0.45"/>
+                    <stop offset="65%" stop-color="#FF7043" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#FF7043" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <!-- Glowing Protective Heat Dome -->
+                <circle id="heatDomeCircle" cx="120" cy="108" r="72" fill="url(#domeGrad)" stroke="#FFD54F" stroke-width="2" stroke-dasharray="6 4" opacity="0.85"/>
+                <!-- Snow ground -->
+                <ellipse cx="120" cy="136" rx="95" ry="14" fill="#071526" stroke="#1e3a5f" stroke-width="1.5"/>
+                <!-- Mini Alliance Bases inside dome -->
+                <rect x="48" y="118" width="18" height="14" rx="2" fill="#1e3a5f" stroke="#29B6F6" stroke-width="1.5"/>
+                <rect x="174" y="118" width="18" height="14" rx="2" fill="#1e3a5f" stroke="#29B6F6" stroke-width="1.5"/>
+                <!-- Central Alliance Furnace Tower -->
+                <path d="M96 134 L102 72 H138 L144 134 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                <rect x="108" y="96" width="24" height="24" rx="4" fill="#FF7043"/>
+                <path id="furnaceFlameCore" d="M120 100 C124 106 126 110 124 116 C122 119 118 119 116 116 C114 110 116 106 120 100 Z" fill="#FFD54F"/>
+                <!-- Top Flame -->
+                <path id="furnaceTopFlame" d="M120 34 C132 50 136 62 128 72 H112 C104 62 108 50 120 34 Z" fill="#FF7043"/>
+                <path id="furnaceTopInner" d="M120 46 C126 55 128 63 124 72 H116 C112 63 114 55 120 46 Z" fill="#FFD54F"/>
+              </svg>
+            </div>
+
+            <!-- Temperature Gauge -->
+            <div style="display:flex; flex-direction:column; align-items:center;">
+              <svg viewBox="0 0 200 105" width="180" height="94" fill="none">
+                <path d="M 20 95 A 80 80 0 0 1 180 95" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M 20 95 A 80 80 0 0 1 180 95" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="100" style="transition: stroke-dashoffset 0.5s ease;"/>
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="20" y1="95" x2="180" y2="95" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#29B6F6"/>
+                    <stop offset="50%" stop-color="#FFD54F"/>
+                    <stop offset="100%" stop-color="#FF7043"/>
+                  </linearGradient>
+                </defs>
+                <g id="gaugeNeedle" style="transform-origin: 100px 95px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                  <line x1="100" y1="95" x2="100" y2="30" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="100" cy="95" r="7" fill="#FF7043" stroke="#fff" stroke-width="2"/>
+                </g>
+              </svg>
+              <div class="temp-readout"><span id="tempDisplay">11.5</span>°C</div>
+              <div data-i18n="simTempLabel" style="font-size: 0.76rem; color: var(--text-dim);"></div>
+            </div>
+
+            <!-- Coal Bar & Burn Time -->
+            <div class="coal-meter">
+              <div class="coal-meter-top">
+                <span data-i18n="simCoalReserve"></span>
+                <span style="color: var(--emerald);"><span id="coalCount">1,050,000</span> 🔥</span>
+              </div>
+              <div class="progress-track">
+                <div id="coalBar" class="progress-fill" style="width: 65%;"></div>
+              </div>
+              <div class="coal-meta">
+                <span><span data-i18n="simUsage"></span>: <strong>720/min</strong></span>
+                <span><span data-i18n="simBurnTime"></span>: <strong id="burnTime">24h 18m</strong></span>
+              </div>
+            </div>
+
+            <!-- Interactive Controls -->
+            <div class="sim-controls">
+              <button id="donateCoalBtn" type="button" class="btn-primary" data-i18n="simDonateBtn"></button>
+              <button id="powerBtn" type="button" class="btn-secondary" data-i18n="simPowerOn"></button>
+              <button id="overdriveBtn" type="button" class="btn-secondary" data-i18n="simOverdriveBtn"></button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. INTERACTIVE WEEK 1 CHECKLIST -->
+      <section id="checklist">
+        <div class="glass-card">
+          <div class="check-header">
+            <div>
+              <span class="section-kicker" data-i18n="chkKicker" style="color: var(--emerald);"></span>
+              <h2 data-i18n="chkTitle" style="font-size: 1.55rem; font-weight: 900;"></h2>
+            </div>
+            <div style="text-align: end;">
+              <div style="font-weight: 800; font-size: 0.92rem;">
+                <span data-i18n="chkProgress"></span>: <span id="checkProgressText" style="color: var(--emerald);">0/6</span>
+              </div>
+              <button id="resetChecklistBtn" type="button" class="reset-link" data-i18n="chkReset"></button>
+            </div>
+          </div>
+
+          <div class="progress-track" style="height: 14px;">
+            <div id="checkProgressBar" class="progress-fill" style="width: 0%; background: linear-gradient(90deg, var(--ice), var(--emerald), var(--heat));"></div>
+          </div>
+
+          <div id="congratsBanner" class="congrats-box hidden">
+            <h4 data-i18n="chkCongratsTitle"></h4>
+            <p data-i18n="chkCongratsSub"></p>
+          </div>
+
+          <div id="checklistItems" class="checklist-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <p class="footer-motto" data-i18n="footerMotto"></p>
+        <button id="copySummaryBtn" type="button" class="copy-btn" data-i18n="copyBtn"></button>
+        <p class="footer-note" data-i18n="footerNote"></p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. COMPLETE 9-LANGUAGE TRANSLATION DICTIONARIES
+       ========================================================================== */
+    const LANGUAGES = [
+      { code: 'es', flag: '🇪🇸', name: 'Español' },
+      { code: 'en', flag: '🇺🇸', name: 'English' },
+      { code: 'ru', flag: '🇷🇺', name: 'Русский' },
+      { code: 'ja', flag: '🇯🇵', name: '日本語' },
+      { code: 'ar', flag: '🇸🇦', name: 'العربية' },
+      { code: 'pt', flag: '🇧🇷', name: 'Português' },
+      { code: 'vi', flag: '🇻🇳', name: 'Tiếng Việt' },
+      { code: 'ko', flag: '🇰🇷', name: '한국어' },
+      { code: 'zh', flag: '🇨🇳', name: '中文' }
+    ];
+
+    const TRANSLATIONS = {
+      es: {
+        pageTitle: '❄️🔥 Manual de Supervivencia Polar: Last War S2 (Semana 1)',
+        modeWarm: 'Modo Horno Encendido',
+        modeBlizzard: 'Modo Ventisca',
+        heroBadge: '🛡️ Operación Ártica • Alianza Preparada',
+        heroTitlePre: '❄️🔥 MANUAL DE SUPERVIVENCIA POLAR:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'Guía Definitiva de la Semana 1 para Toda la Alianza. ¡Abríguense, comandantes! Todo lo que necesitas para no congelarte, crecer rapidísimo y arrasar juntos desde el Día 1.',
+        navRoadmap: '🗺️ Ruta',
+        navResources: '⛏️ Recursos',
+        navBuildings: '🏗️ Edificios',
+        navCalc: '🧮 Calculadora',
+        navFurnace: '🏰 Horno Alianza',
+        navChecklist: '✅ Checklist',
+        roadKicker: 'Plan de Acción Inmediato',
+        roadTitle: '🗺️ Ruta de Supervivencia: 4 Pasos Clave',
+        roadSub: 'Sigue este orden en la Semana 1 para despegar más rápido que las demás alianzas.',
+        step1Title: 'Múdate al Horno',
+        step1Desc: 'Reubica tu base alrededor del Horno de la Alianza el Día 1 y dona carbón cada día.',
+        step2Title: 'Fábricas a Nv. 15',
+        step2Desc: 'Sube cada Planta de Titanio a Nv. 15 para desbloquear la siguiente (4 gratis + 5.ª con Pase Semanal).',
+        step3Title: 'Horno de Alta Temp.',
+        step3Desc: 'Sube tu Horno personal para ganar Resistencia Vírica y calor. ¡Meta: Nivel 30!',
+        step4Title: 'Rallies Activos',
+        step4Desc: 'Únete manualmente a los Doom Elite con jugadores activos. ¡Nada de automático!',
+        resKicker: 'Economía Polar',
+        resTitle: '⛏️ Recursos Estacionales: Titanio y Carbón',
+        resSub: 'Sin estos dos recursos en el mapa de hielo, tu base se congela y tu progreso se detiene.',
+        whatFor: '¿Para qué sirve?',
+        howToGet: '¿Cómo conseguirlo?',
+        titTag: 'El músculo de tu base',
+        titTitle: 'Aleación de Titanio',
+        titUses: [
+          'Construir y mejorar edificios de S2: Horno de Alta Temperatura, Fábrica de Titanio y Generador Térmico.',
+          'Desbloquear proyectos especiales en el Centro de Investigación.',
+          'Avanzar en los objetivos de temporada.'
+        ],
+        titGet: [
+          'Eliminar un zombi de cada nivel por primera vez.',
+          'Completar misiones de temporada.',
+          'Subir de nivel el Horno de Alta Temperatura.',
+          'Primera eliminación diaria de un Caminante de la Perdición.',
+          'Tickets "El retorno del héroe" en el evento Temporada 2: El retorno de la leyenda.',
+          'Primera captura de una ciudad o excavación.'
+        ],
+        coalTag: 'La gasolina que te mantiene vivo',
+        coalTitle: 'Carbón',
+        coalUses: [
+          'Mantener caliente tu base a través del Horno de Alta Temperatura.',
+          'Construir y mejorar estructuras específicas de la temporada.',
+          'Activar investigaciones y optimización de temperatura.'
+        ],
+        coalGet: [
+          'Eliminar un zombi de cada nivel por primera vez y misiones de temporada.',
+          'Capturar excavaciones de alianza (producen carbón continuamente).',
+          'Subir de nivel el Horno de Alta Temperatura.',
+          'Tickets "El retorno del héroe" en el evento El retorno de la leyenda.',
+          'Pase Semanal, Pase de Batalla Estacional y recogida de suministros.',
+          'Primera captura de una ciudad o excavación.',
+          'Evento "Platos polares" alimentando a Copito de Nieve 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 ALERTA DE COMBATE: ¡NADA DE AUTOMÁTICO EN DOOM ELITE!',
+        alertBody: 'Las reuniones (rallies) para matar a los DOOM ELITE deben llenarse con JUGADORES ACTIVOS. Esperar a que se llenen en automático NO tiene el mismo efecto de combate. ¡Únete manualmente!',
+        bldKicker: 'Infraestructura de Temporada',
+        bldTitle: '🏗️ Edificios Nuevos y Calculadora',
+        bldSub: 'Conoce cada edificio nuevo y planifica tu producción de titanio.',
+        b1Title: '🏭 Planta de Aleaciones de Titanio',
+        b1Points: [
+          '+720 de titanio/hora por cada nivel (subir de Nv. 10→11 da lo mismo que Nv. 15→16).',
+          '⭐ REGLA DE ORO: El Nivel 15 desbloquea la siguiente fábrica (hasta 4 gratis; la 5.ª con Pase Semanal).',
+          'Nivel máximo: 30, sin importar el nivel de tu Cuartel General (HQ).'
+        ],
+        b2Title: '🔥 Horno de Alta Temperatura',
+        b2Points: [
+          'Calienta tu base (temperatura base + Sobremarcha) y aumenta tu Resistencia Vírica (RV).',
+          'Se mejora usando Aleación de Titanio hasta el Nivel 30.',
+          'Panel sencillo: ON/OFF, Sobremarcha y activación automática en ventisca.'
+        ],
+        b3Title: '🚀 Edificios Militares Temporales',
+        b3Points: [
+          'Se desbloquean cuando el Horno de Alta Temperatura llega a Nivel 30.',
+          'Potenciador progresivo de daño de hasta +15% a nivel 30 (Tanques, Aviones o Misiles).',
+          'Duración limitada: desaparecen al finalizar la Temporada 2.'
+        ],
+        calcKicker: 'Herramienta Interactiva',
+        calcTitle: '🧮 Calculadora de Producción de Titanio',
+        calcSub: 'Ajusta el nivel (0–30) de tus fábricas para calcular tu producción en tiempo real.',
+        calcPassToggle: '🎟️ Activar 5.ª Fábrica (Pase Semanal)',
+        factoryWord: '🏭 Fábrica',
+        factory5Word: '🎟️ Fábrica 5 (Pase Semanal)',
+        lvlShort: 'Nv.',
+        unlockNext: '✅ ¡Siguiente desbloqueada!',
+        unlockDone: '⭐ ¡Nv. 15+ alcanzado!',
+        calcPerHour: 'Titanio por Hora',
+        calcPerDay: 'Titanio por Día',
+        calcTip: '💡 Consejo: Cada nivel suma +720/h. Lleva cada fábrica a Nivel 15 cuanto antes para desbloquear la siguiente y multiplicar tu producción.',
+        afKicker: 'Trabajo en Equipo',
+        afTitle: '🏰 El Horno de la Alianza',
+        afSub: '¡Todos juntos alrededor del fuego o nos congelamos!',
+        afHowTitle: '🛠️ Cómo funciona y cómo se mantiene',
+        afPoints: [
+          'Desplegado el Día 1 por líderes R4/R5.',
+          'Se construye como un puesto avanzado (pueden ayudar hasta 20 miembros).',
+          'Calor instantáneo sin tiempo de espera al desplegarse.',
+          'Calefacción personal GRATIS dentro de su radio (no consume tu carbón personal).',
+          'Se mantiene con donaciones diarias de carbón y se mejora con tecnología de alianza y activación de R4/R5.',
+          'Trasladarlo después es costoso en recursos y solo lo hacen R4/R5.'
+        ],
+        afReasonsTitle: '🎯 3 Razones Estratégicas para Mudarte Cerca del Horno',
+        afReasons: [
+          'Ahorras carbón y energía personal desde el primer minuto.',
+          'Producción al 100% en tus Fábricas de Titanio y Horno.',
+          'Escudo anti-ventiscas (desde la Semana 2): evita que tu base se congele y bloquee funciones del HQ.'
+        ],
+        simTitle: 'Simulador: Horno de la Alianza',
+        simBurning: '🔥 ENCENDIDO',
+        simOverdriveStatus: '⚡ SOBREMARCHA',
+        simOffStatus: '❄️ APAGADO',
+        simTempLabel: 'Temperatura de la cúpula protectora',
+        simCoalReserve: 'Reserva de Carbón',
+        simUsage: 'Consumo',
+        simBurnTime: 'Tiempo restante',
+        simDonateBtn: 'Donar Carbón (+1,000) 🔥',
+        simPowerOn: '🔌 Encendido (ON)',
+        simPowerOff: '🔌 Apagado (OFF)',
+        simOverdriveBtn: '⚡ Sobremarcha',
+        chkKicker: 'Progreso Personal Guardado',
+        chkTitle: '✅ Checklist de la Semana 1',
+        chkProgress: 'Completado',
+        chkReset: 'Reiniciar lista',
+        chkCongratsTitle: '🎉 ¡COMANDANTE 100% LISTO PARA LA TEMPORADA 2! 🔥❄️',
+        chkCongratsSub: 'Has completado toda tu preparación de la Semana 1. ¡A dominar el mapa polar!',
+        chkItems: [
+          'Mudar tu base alrededor del Horno de la Alianza el Día 1.',
+          'Donar carbón diariamente al Horno de la Alianza.',
+          'Subir tus Plantas de Titanio a Nivel 15 para desbloquear las siguientes.',
+          'Invertir titanio en el Horno de Alta Temperatura (meta: Nv. 30).',
+          'Matar primer zombi de cada nivel, Caminante diario, excavaciones y alimentar a Copito de Nieve.',
+          'Unirte manualmente a los rallies de Doom Elite (¡nada de automático!).'
+        ],
+        footerMotto: '❄️ ¡Unidos somos fuego en medio del hielo! ¡Vamos con toda en esta Temporada 2! 🔥',
+        copyBtn: '📋 Copiar Resumen para WhatsApp / Chat',
+        footerNote: 'Manual de Supervivencia Polar • Last War S2 (Semana 1) • Listo para GitHub Pages.',
+        toastWarm: 'Modo Horno Encendido: zona cálida y protegida.',
+        toastBlizzard: '¡Alerta de Ventisca! Pega tu base al Horno de la Alianza.',
+        toastDonate: '+1,000 Carbón donado al Horno de la Alianza.',
+        toastOverdriveOn: '¡Sobremarcha activada! Cúpula de calor expandida.',
+        toastOverdriveOff: 'Sobremarcha desactivada.',
+        toastPowerOff: 'Horno apagado. ¡Cuidado con el frío!',
+        toastPowerOn: 'Horno encendido nuevamente.',
+        toastReset: 'Checklist reiniciada.',
+        toastComplete: '¡100% Completado! Estás listo para la S2.',
+        toastCopied: '¡Resumen copiado! Pégalo en el chat de tu alianza.',
+        summaryText: '❄️🔥 RESUMEN SEMANA 1 - LAST WAR S2 🔥❄️\n1) Múdate al Horno de la Alianza el Día 1 y dona carbón a diario.\n2) Sube tus Plantas de Titanio a Nv. 15 para desbloquear la siguiente (+720/h por nivel).\n3) Sube tu Horno de Alta Temperatura rumbo a Nv. 30 (RV + edificios militares +15%).\n4) Farmea primer zombi, Caminante diario, excavaciones y Copito de Nieve.\n🚨 DOOM ELITE: ¡Únete manualmente con jugadores activos, nada de automático!'
+      },
+
+      en: {
+        pageTitle: '❄️🔥 Polar Survival Guide: Last War S2 (Week 1)',
+        modeWarm: 'Warm Furnace Mode',
+        modeBlizzard: 'Blizzard Mode',
+        heroBadge: '🛡️ Arctic Operation • Alliance Ready',
+        heroTitlePre: '❄️🔥 POLAR SURVIVAL GUIDE:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'Ultimate Week 1 Guide for the Entire Alliance. Bundle up, Commanders! Everything you need to stay warm, grow fast, and dominate together from Day 1.',
+        navRoadmap: '🗺️ Roadmap',
+        navResources: '⛏️ Resources',
+        navBuildings: '🏗️ Buildings',
+        navCalc: '🧮 Calculator',
+        navFurnace: '🏰 Alliance Furnace',
+        navChecklist: '✅ Checklist',
+        roadKicker: 'Immediate Action Plan',
+        roadTitle: '🗺️ Week 1 Survival Roadmap: 4 Key Steps',
+        roadSub: 'Follow this order in Week 1 to outpace every rival alliance on the polar map.',
+        step1Title: 'Relocate to Furnace',
+        step1Desc: 'Move your base around the Alliance Furnace on Day 1 and donate coal daily.',
+        step2Title: 'Factories to Lv. 15',
+        step2Desc: 'Upgrade each Titanium Factory to Lv. 15 to unlock the next (4 free + 5th via Weekly Pass).',
+        step3Title: 'High-Temp Furnace',
+        step3Desc: 'Upgrade your personal Furnace for Virus Resistance & heat. Goal: Level 30!',
+        step4Title: 'Active Rallies Only',
+        step4Desc: 'Join Doom Elite rallies manually with active players. No auto-join!',
+        resKicker: 'Polar Economy',
+        resTitle: '⛏️ Seasonal Resources: Titanium Alloy & Coal',
+        resSub: 'Without these two resources in the frozen wasteland, your base freezes and progress stalls.',
+        whatFor: 'What is it used for?',
+        howToGet: 'How to get it?',
+        titTag: 'Your base muscle',
+        titTitle: 'Titanium Alloy',
+        titUses: [
+          'Build and upgrade S2 buildings: High-Temperature Furnace, Titanium Factory, and Thermal Generator.',
+          'Unlock special projects in the Research Center.',
+          'Advance Season 2 milestones and goals.'
+        ],
+        titGet: [
+          'First-kill reward for each zombie level.',
+          'Completing Season 2 missions.',
+          'Upgrading your High-Temperature Furnace.',
+          'Daily first Doom Walker elimination.',
+          '"Return of the Hero" tickets in Season 2: Return of the Legend event.',
+          'First capture of a city or dig site.'
+        ],
+        coalTag: 'Fuel that keeps you alive',
+        coalTitle: 'Coal',
+        coalUses: [
+          'Heat your base via the High-Temperature Furnace.',
+          'Build and upgrade seasonal structures.',
+          'Activate temperature optimization and research.'
+        ],
+        coalGet: [
+          'First-kill zombies per level and season missions.',
+          'Capturing Alliance Excavations (continuous coal production).',
+          'Upgrading your High-Temperature Furnace.',
+          '"Return of the Hero" tickets in Return of the Legend event.',
+          'Weekly Pass, Season Battle Pass, and supply collection.',
+          'First capture of a city or dig site.',
+          '"Polar Dishes" event by feeding Snowball 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 COMBAT ALERT: NO AUTO-JOIN ON DOOM ELITE RALLIES!',
+        alertBody: 'Rallies to kill DOOM ELITES must be filled with ACTIVE PLAYERS. Waiting for auto-join does NOT have the same combat effect. Always join manually!',
+        bldKicker: 'Seasonal Infrastructure',
+        bldTitle: '🏗️ New Buildings & Calculator',
+        bldSub: 'Master each new structure and plan your Titanium Alloy output.',
+        b1Title: '🏭 Titanium Alloy Factory',
+        b1Points: [
+          '+720 Titanium/hour per level (Lv. 10→11 gives the exact same boost as Lv. 15→16).',
+          '⭐ GOLDEN RULE: Level 15 unlocks the next factory (up to 4 free; 5th via Weekly Pass).',
+          'Max Level: 30, regardless of your HQ level.'
+        ],
+        b2Title: '🔥 High-Temperature Furnace',
+        b2Points: [
+          'Heats your base (base temp + Overdrive) and increases Virus Resistance (VR).',
+          'Upgraded with Titanium Alloy up to Level 30.',
+          'Simple control panel: ON/OFF, Overdrive, and auto-activation during blizzards.'
+        ],
+        b3Title: '🚀 Temporary Military Buildings',
+        b3Points: [
+          'Unlocked when High-Temperature Furnace reaches Level 30.',
+          'Progressive damage boost up to +15% at Lv. 30 (Tank, Aircraft, or Missile).',
+          'Limited duration: disappears at the end of Season 2.'
+        ],
+        calcKicker: 'Interactive Tool',
+        calcTitle: '🧮 Titanium Production Calculator',
+        calcSub: 'Adjust your factory levels (0–30) to calculate live hourly and daily output.',
+        calcPassToggle: '🎟️ Enable 5th Factory (Weekly Pass)',
+        factoryWord: '🏭 Factory',
+        factory5Word: '🎟️ Factory 5 (Weekly Pass)',
+        lvlShort: 'Lv.',
+        unlockNext: '✅ Next Factory Unlocked!',
+        unlockDone: '⭐ Lv. 15+ Reached!',
+        calcPerHour: 'Titanium per Hour',
+        calcPerDay: 'Titanium per Day',
+        calcTip: '💡 Tip: Every level adds +720/h. Push each factory to Lv. 15 first to unlock the next one and multiply your output efficiently.',
+        afKicker: 'Teamwork',
+        afTitle: '🏰 The Alliance Furnace',
+        afSub: 'Stay together around the fire or freeze alone!',
+        afHowTitle: '🛠️ How it works & how to maintain it',
+        afPoints: [
+          'Deployed on Day 1 by R4/R5 leaders.',
+          'Built like an outpost (up to 20 alliance members can help build).',
+          'Instant heat with zero build wait time once deployed.',
+          'FREE personal heating inside its radius (no personal coal spent).',
+          'Maintained by daily alliance coal donations; boosted via alliance season tech & R4/R5 activation.',
+          'Relocating it later is costly in resources and restricted to R4/R5.'
+        ],
+        afReasonsTitle: '🎯 3 Strategic Reasons to Relocate Around the Furnace',
+        afReasons: [
+          'Save personal coal and energy from minute one.',
+          '100% optimal production for your Titanium Factories and Furnace.',
+          'Blizzard shield (starting Week 2): prevents your base from freezing and locking HQ functions.'
+        ],
+        simTitle: 'Simulator: Alliance Furnace',
+        simBurning: '🔥 BURNING',
+        simOverdriveStatus: '⚡ OVERDRIVE',
+        simOffStatus: '❄️ OFF',
+        simTempLabel: 'Protective Heat Dome Temperature',
+        simCoalReserve: 'Coal Reserve',
+        simUsage: 'Coal Usage',
+        simBurnTime: 'Burn Time',
+        simDonateBtn: 'Donate Coal (+1,000) 🔥',
+        simPowerOn: '🔌 Power: ON',
+        simPowerOff: '🔌 Power: OFF',
+        simOverdriveBtn: '⚡ Overdrive',
+        chkKicker: 'Saved Personal Progress',
+        chkTitle: '✅ Week 1 Checklist',
+        chkProgress: 'Completed',
+        chkReset: 'Reset list',
+        chkCongratsTitle: '🎉 COMMANDER 100% READY FOR SEASON 2! 🔥❄️',
+        chkCongratsSub: 'You completed all Week 1 preparations. Time to dominate the polar map!',
+        chkItems: [
+          'Relocate your base around the Alliance Furnace on Day 1.',
+          'Donate coal daily to the Alliance Furnace.',
+          'Upgrade Titanium Factories to Lv. 15 to unlock the next ones.',
+          'Invest Titanium into High-Temperature Furnace (goal: Lv. 30).',
+          'Kill first zombie per level, daily Doom Walker, excavations & feed Snowball.',
+          'Join Doom Elite rallies manually with active players (no auto-join!).'
+        ],
+        footerMotto: '❄️ Together we are fire in the ice! Let’s crush Season 2! 🔥',
+        copyBtn: '📋 Copy Quick Summary for Alliance Chat',
+        footerNote: 'Polar Survival Guide • Last War S2 (Week 1) • Ready for GitHub Pages.',
+        toastWarm: 'Warm Furnace Mode: cozy and protected.',
+        toastBlizzard: 'Blizzard Alert! Stay close to the Alliance Furnace.',
+        toastDonate: '+1,000 Coal donated to the Alliance Furnace!',
+        toastOverdriveOn: 'Overdrive ON! Protective heat dome expanded.',
+        toastOverdriveOff: 'Overdrive OFF.',
+        toastPowerOff: 'Furnace turned OFF. Watch out for frost!',
+        toastPowerOn: 'Furnace turned back ON.',
+        toastReset: 'Checklist reset.',
+        toastComplete: '100% Complete! Ready to conquer S2.',
+        toastCopied: 'Summary copied! Paste it in your alliance chat.',
+        summaryText: '❄️🔥 WEEK 1 SUMMARY - LAST WAR S2 🔥❄️\n1) Relocate around the Alliance Furnace Day 1 & donate coal daily.\n2) Upgrade Titanium Factories to Lv. 15 to unlock the next (+720/h per level).\n3) Upgrade High-Temp Furnace toward Lv. 30 (VR + +15% military buildings).\n4) Farm first-kill zombies, daily Doom Walker, excavations & feed Snowball.\n🚨 DOOM ELITE: Join manually with active players—no auto-join!'
+      },
+
+      ru: {
+        pageTitle: '❄️🔥 Полярное руководство: Last War S2 (Неделя 1)',
+        modeWarm: 'Режим Печи',
+        modeBlizzard: 'Режим Метели',
+        heroBadge: '🛡️ Арктическая операция • Альянс готов',
+        heroTitlePre: '❄️🔥 ПОЛЯРНОЕ РУКОВОДСТВО:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'Главный гайд 1-й недели для всего альянса. Одевайтесь теплее, командиры! Всё, чтобы не замёрзнуть, быстро расти и побеждать вместе с 1-го дня.',
+        navRoadmap: '🗺️ План',
+        navResources: '⛏️ Ресурсы',
+        navBuildings: '🏗️ Здания',
+        navCalc: '🧮 Калькулятор',
+        navFurnace: '🏰 Печь Альянса',
+        navChecklist: '✅ Чек-лист',
+        roadKicker: 'План действий',
+        roadTitle: '🗺️ План выживания: 4 главных шага',
+        roadSub: 'Следуйте этому порядку в 1-ю неделю, чтобы обогнать соперников.',
+        step1Title: 'Переезд к Печи',
+        step1Desc: 'Переместите базу к Печи Альянса в 1-й день и жертвуйте уголь каждый день.',
+        step2Title: 'Заводы до 15 ур.',
+        step2Desc: 'Качайте каждый Завод титана до 15 ур., чтобы открыть следующий (4 бесплатно + 5-й по пропуску).',
+        step3Title: 'Высокотемп. печь',
+        step3Desc: 'Улучшайте личную Печь ради сопротивления вирусу и тепла. Цель: 30 уровень!',
+        step4Title: 'Активные сборы',
+        step4Desc: 'Заходите на Элиту Рока вручную активными игроками. Без авто-входа!',
+        resKicker: 'Полярная экономика',
+        resTitle: '⛏️ Сезонные ресурсы: Титановый сплав и Уголь',
+        resSub: 'Без этих двух ресурсов ваша база замёрзнет, а развитие остановится.',
+        whatFor: 'Для чего нужен?',
+        howToGet: 'Как получить?',
+        titTag: 'Основа развития',
+        titTitle: 'Титановый сплав',
+        titUses: [
+          'Строительство и улучшение зданий S2: Высокотемпературная печь, Завод титана и Термогенератор.',
+          'Открытие особых технологий в Исследовательском центре.',
+          'Выполнение сезонных целей.'
+        ],
+        titGet: [
+          'Награда за первое убийство зомби каждого уровня.',
+          'Выполнение сезонных миссий.',
+          'Повышение уровня Высокотемпературной печи.',
+          'Первое ежедневное убийство Странника Рока.',
+          'Билеты «Возвращение героя» в событии «Возвращение легенды».',
+          'Первый захват города или раскопок.'
+        ],
+        coalTag: 'Топливо для жизни',
+        coalTitle: 'Уголь',
+        coalUses: [
+          'Обогрев базы через Высокотемпературную печь.',
+          'Строительство и улучшение сезонных построек.',
+          'Активация исследований и оптимизации температуры.'
+        ],
+        coalGet: [
+          'Первое убийство зомби каждого уровня и сезонные миссии.',
+          'Захват раскопок альянса (постоянная добыча угля).',
+          'Повышение уровня Высокотемпературной печи.',
+          'Билеты «Возвращение героя» в событии «Возвращение легенды».',
+          'Недельный пропуск, Сезонный боевой пропуск и сбор припасов.',
+          'Первый захват города или раскопок.',
+          'Событие «Полярные блюда» — кормление Снежка 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 БОЕВАЯ ТРЕВОГА: БЕЗ АВТО-ВХОДА НА DOOM ELITE!',
+        alertBody: 'Сборы (ралли) на DOOM ELITE должны заполняться АКТИВНЫМИ ИГРОКАМИ. Ожидание автозаполнения НЕ даёт нужного боевого эффекта. Вступайте вручную!',
+        bldKicker: 'Сезонные постройки',
+        bldTitle: '🏗️ Новые здания и калькулятор',
+        bldSub: 'Изучите новые здания и рассчитайте добычу титана.',
+        b1Title: '🏭 Завод титановых сплавов',
+        b1Points: [
+          '+720 титана/час за каждый уровень (10→11 ур. даёт столько же, сколько 15→16 ур.).',
+          '⭐ ЗОЛОТОЕ ПРАВИЛО: 15-й уровень открывает следующий завод (до 4 бесплатно; 5-й по Недельному пропуску).',
+          'Макс. уровень: 30, независимо от уровня Штаба (HQ).'
+        ],
+        b2Title: '🔥 Высокотемпературная печь',
+        b2Points: [
+          'Греет базу (базовое тепло + Форсаж) и повышает Сопротивление вирусу (VR).',
+          'Улучшается за Титановый сплав до 30 уровня.',
+          'Простая панель: ВКЛ/ВЫКЛ, Форсаж и авто-включение при метели.'
+        ],
+        b3Title: '🚀 Временные военные здания',
+        b3Points: [
+          'Открываются при достижении 30 уровня Высокотемпературной печи.',
+          'Бонус к урону до +15% на 30 уровне (Танки, Авиация или Ракеты).',
+          'Временные: исчезнут в конце 2-го сезона.'
+        ],
+        calcKicker: 'Интерактивный инструмент',
+        calcTitle: '🧮 Калькулятор добычи титана',
+        calcSub: 'Настройте уровни заводов (0–30), чтобы увидеть добычу в час и в сутки.',
+        calcPassToggle: '🎟️ Включить 5-й завод (Недельный пропуск)',
+        factoryWord: '🏭 Завод',
+        factory5Word: '🎟️ Завод 5 (Пропуск)',
+        lvlShort: 'Ур.',
+        unlockNext: '✅ Следующий открыт!',
+        unlockDone: '⭐ 15+ ур. достигнут!',
+        calcPerHour: 'Титана в час',
+        calcPerDay: 'Титана в день',
+        calcTip: '💡 Совет: Каждый уровень даёт +720/ч. Сначала поднимите завод до 15 ур., чтобы открыть следующий.',
+        afKicker: 'Командная работа',
+        afTitle: '🏰 Печь Альянса',
+        afSub: 'Держимся вместе у огня, иначе замёрзнем!',
+        afHowTitle: '🛠️ Как работает и как поддерживать',
+        afPoints: [
+          'Размещается в 1-й день лидерами R4/R5.',
+          'Строится как аванпост (до 20 участников строительства).',
+          'Мгновенный обогрев без ожидания после установки.',
+          'БЕСПЛАТНЫЙ обогрев баз в радиусе (личный уголь не тратится).',
+          'Поддерживается ежедневными пожертвованиями угля; усиливается технологиями альянса и активацией R4/R5.',
+          'Перенос стоит дорого и доступен только R4/R5.'
+        ],
+        afReasonsTitle: '🎯 3 причины перенести базу к Печи Альянса',
+        afReasons: [
+          'Экономия личного угля и энергии с первой минуты.',
+          '100% эффективность Заводов титана и Печи.',
+          'Защита от метелей (со 2-й недели): база не замёрзнет и функции Штаба не заблокируются.'
+        ],
+        simTitle: 'Симулятор: Печь Альянса',
+        simBurning: '🔥 ГОРИТ',
+        simOverdriveStatus: '⚡ ФОРСАЖ',
+        simOffStatus: '❄️ ВЫКЛ',
+        simTempLabel: 'Температура теплового купола',
+        simCoalReserve: 'Запас угля',
+        simUsage: 'Расход',
+        simBurnTime: 'Осталось',
+        simDonateBtn: 'Пожертвовать уголь (+1,000) 🔥',
+        simPowerOn: '🔌 Питание: ВКЛ',
+        simPowerOff: '🔌 Питание: ВЫКЛ',
+        simOverdriveBtn: '⚡ Форсаж',
+        chkKicker: 'Личный прогресс сохранён',
+        chkTitle: '✅ Чек-лист 1-й недели',
+        chkProgress: 'Выполнено',
+        chkReset: 'Сбросить',
+        chkCongratsTitle: '🎉 КОМАНДИР НА 100% ГОТОВ КО 2-МУ СЕЗОНУ! 🔥❄️',
+        chkCongratsSub: 'Все задачи 1-й недели выполнены. Вперёд к победе!',
+        chkItems: [
+          'Переместить базу к Печи Альянса в 1-й день.',
+          'Ежедневно жертвовать уголь в Печь Альянса.',
+          'Поднять Заводы титана до 15 уровня для открытия следующих.',
+          'Вкладывать титан в Высокотемпературную печь (цель: 30 ур.).',
+          'Убить первого зомби каждого уровня, Странника дня, раскопки и покормить Снежка.',
+          'Вступать в сборы на Doom Elite вручную (без авто-входа!).'
+        ],
+        footerMotto: '❄️ Вместе мы — огонь среди льдов! Вперёд во 2-й сезон! 🔥',
+        copyBtn: '📋 Скопировать сводку для чата альянса',
+        footerNote: 'Полярное руководство • Last War S2 (Неделя 1) • GitHub Pages.',
+        toastWarm: 'Режим Печи: тепло и безопасно.',
+        toastBlizzard: 'Внимание, метель! Держитесь рядом с Печью Альянса.',
+        toastDonate: '+1,000 угля пожертвовано в Печь Альянса!',
+        toastOverdriveOn: 'Форсаж включён! Купол тепла расширен.',
+        toastOverdriveOff: 'Форсаж выключен.',
+        toastPowerOff: 'Печь выключена. Берегитесь мороза!',
+        toastPowerOn: 'Печь снова включена.',
+        toastReset: 'Чек-лист сброшен.',
+        toastComplete: '100% готово! Вы готовы к S2.',
+        toastCopied: 'Сводка скопирована! Вставьте её в чат альянса.',
+        summaryText: '❄️🔥 ИТОГИ 1-Й НЕДЕЛИ - LAST WAR S2 🔥❄️\n1) Переезжаем к Печи Альянса в 1-й день и каждый день сдаём уголь.\n2) Качаем Заводы титана до 15 ур. для открытия следующих (+720/ч за уровень).\n3) Качаем Высокотемпературную печь к 30 ур. (VR + военные здания +15%).\n4) Фармим первых зомби, Странника дня, раскопки и кормим Снежка.\n🚨 DOOM ELITE: Заходим вручную активными игроками, без авто-входа!'
+      },
+
+      ja: {
+        pageTitle: '❄️🔥 極寒サバイバルガイド：Last War S2（第1週）',
+        modeWarm: '炉オンモード',
+        modeBlizzard: '吹雪モード',
+        heroBadge: '🛡️ 極寒作戦 • 同盟完全ガイド',
+        heroTitlePre: '❄️🔥 極寒サバイバルガイド：',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: '同盟メンバー全員のための第1週完全マニュアル。防寒準備を万全に！凍らず、最速で成長し、初日から勝利を掴みましょう。',
+        navRoadmap: '🗺️ ロードマップ',
+        navResources: '⛏️ 資源',
+        navBuildings: '🏗️ 施設',
+        navCalc: '🧮 計算機',
+        navFurnace: '🏰 同盟の炉',
+        navChecklist: '✅ チェックリスト',
+        roadKicker: '最優先アクションプラン',
+        roadTitle: '🗺️ 第1週サバイバル：重要4ステップ',
+        roadSub: 'この順番で進めることで、他の同盟より圧倒的に早く成長できます。',
+        step1Title: '同盟の炉へ移転',
+        step1Desc: '初日に同盟の炉の周囲へ基地を移転し、毎日石炭を寄付しましょう。',
+        step2Title: '工場をLv.15へ',
+        step2Desc: 'チタン工場をLv.15にすると次の工場が解放（無料4基＋週間パスで5基目）。',
+        step3Title: '高温炉を強化',
+        step3Desc: 'ウイルス耐性と暖房力を強化。目標はレベル30！',
+        step4Title: '手動ラリー参加',
+        step4Desc: 'ドゥームエリートはアクティブメンバーで手動参加。自動参加はNG！',
+        resKicker: '極寒エコノミー',
+        resTitle: '⛏️ シーズン資源：チタン合金 ＆ 石炭',
+        resSub: 'この2つの資源が不足すると基地が凍結し、成長が止まってしまいます。',
+        whatFor: '主な用途',
+        howToGet: '入手方法',
+        titTag: '基地強化の要',
+        titTitle: 'チタン合金',
+        titUses: [
+          'S2専用施設の建設・強化（高温炉、チタン工場、熱発電機）。',
+          '研究センターでの特別プロジェクト解放。',
+          'シーズン目標の達成。'
+        ],
+        titGet: [
+          '各レベルのゾンビ初討伐報酬。',
+          'シーズンミッションのクリア。',
+          '高温炉のレベルアップ報酬。',
+          '毎日のドゥームウォーカー初討伐。',
+          'イベント「伝説の帰還」で「英雄の帰還」チケットを使用。',
+          '都市または発掘地の初占領。'
+        ],
+        coalTag: '命を繋ぐ燃料',
+        coalTitle: '石炭',
+        coalUses: [
+          '高温炉による基地の暖房維持。',
+          'シーズン専用施設の建設・強化。',
+          '温度最適化や関連研究の有効化。'
+        ],
+        coalGet: [
+          '各レベルゾンビ初討伐＆シーズンミッション。',
+          '同盟発掘地の占領（継続的に石炭を生産）。',
+          '高温炉のレベルアップ報酬。',
+          'イベント「伝説の帰還」の「英雄の帰還」チケット。',
+          '週間パス、シーズンバトルパス、補給回収。',
+          '都市または発掘地の初占領。',
+          'イベント「極寒料理」でスノーボールに餌やり 🐻‍❄️。'
+        ],
+        alertTitle: '🚨 戦闘警告：ドゥームエリートに自動参加は厳禁！',
+        alertBody: 'DOOM ELITEの集結（ラリー）は必ずアクティブプレイヤーで埋めてください。自動参加を待っても同じ戦闘効果は得られません。必ず手動で参加しましょう！',
+        bldKicker: 'シーズン施設',
+        bldTitle: '🏗️ 新施設 ＆ チタン計算機',
+        bldSub: '各施設の特徴を理解し、効率よくチタン生産を伸ばしましょう。',
+        b1Title: '🏭 チタン合金工場',
+        b1Points: [
+          '1レベルごとに +720チタン/時（Lv.10→11もLv.15→16も同じ上昇量）。',
+          '⭐ 黄金ルール：Lv.15で次の工場が解放（無料4基＋週間パスで5基目）。',
+          '最大Lv.30（本部レベルに関係なく強化可能）。'
+        ],
+        b2Title: '🔥 高温炉',
+        b2Points: [
+          '基地を暖め（通常＋オーバードライブ）、ウイルス耐性（VR）を上昇。',
+          'チタン合金を使って最大Lv.30まで強化可能。',
+          '簡単操作パネル：ON/OFF、オーバードライブ、吹雪時自動起動。'
+        ],
+        b3Title: '🚀 期間限定軍事施設',
+        b3Points: [
+          '高温炉がLv.30に到達すると解放。',
+          'Lv.30で最大 +15% のダメージ強化（戦車・航空機・ミサイル）。',
+          'シーズン2終了時に消滅する期間限定施設。'
+        ],
+        calcKicker: 'インタラクティブツール',
+        calcTitle: '🧮 チタン生産計算機',
+        calcSub: '各工場のレベル（0〜30）を動かして、1時間・1日の生産量を確認しましょう。',
+        calcPassToggle: '🎟️ 5基目の工場を有効化（週間パス）',
+        factoryWord: '🏭 工場',
+        factory5Word: '🎟️ 工場5（週間パス）',
+        lvlShort: 'Lv.',
+        unlockNext: '✅ 次の工場を解放！',
+        unlockDone: '⭐ Lv.15以上達成！',
+        calcPerHour: '1時間あたりのチタン',
+        calcPerDay: '1日あたりのチタン',
+        calcTip: '💡 ヒント：どのレベルでも上昇量は +720/時。まずは各工場をLv.15にして次の工場を解放するのが最速です。',
+        afKicker: 'チームワーク',
+        afTitle: '🏰 同盟の炉',
+        afSub: '炎の周りに集結せよ！孤立すれば凍りつく！',
+        afHowTitle: '🛠️ 仕組みと維持方法',
+        afPoints: [
+          '初日にR4/R5リーダーが配置します。',
+          '前哨基地のように建設（最大20人が協力可能）。',
+          '配置後すぐに稼働し、待機時間なしで暖房開始。',
+          '範囲内の基地は個人の石炭消費ゼロで無料暖房！',
+          'メンバーの毎日の石炭寄付で維持し、同盟技術やR4/R5操作で強化。',
+          '後の移動は資源コストが高く、R4/R5のみ実行可能。'
+        ],
+        afReasonsTitle: '🎯 同盟の炉の周囲へ移転すべき3つの理由',
+        afReasons: [
+          '初日から個人の石炭とエネルギーを大幅節約。',
+          'チタン工場や炉の生産効率を100%維持。',
+          '第2週からの吹雪対策：範囲外で暖房がないと基地が凍結し本部機能が停止します。'
+        ],
+        simTitle: 'シミュレーター：同盟の炉',
+        simBurning: '🔥 燃焼中',
+        simOverdriveStatus: '⚡ オーバードライブ',
+        simOffStatus: '❄️ 停止中',
+        simTempLabel: '保護熱ドームの温度',
+        simCoalReserve: '石炭備蓄',
+        simUsage: '消費量',
+        simBurnTime: '残り時間',
+        simDonateBtn: '石炭を寄付 (+1,000) 🔥',
+        simPowerOn: '🔌 電源：ON',
+        simPowerOff: '🔌 電源：OFF',
+        simOverdriveBtn: '⚡ オーバードライブ',
+        chkKicker: '自動保存チェックリスト',
+        chkTitle: '✅ 第1週チェックリスト',
+        chkProgress: '進捗',
+        chkReset: 'リセット',
+        chkCongratsTitle: '🎉 シーズン2準備100%完了！ 🔥❄️',
+        chkCongratsSub: '第1週の準備は完璧です。極寒マップを制覇しましょう！',
+        chkItems: [
+          '初日に同盟の炉の周囲へ基地を移転する。',
+          '毎日、同盟の炉へ石炭を寄付する。',
+          'チタン工場をLv.15にして次の工場を解放する。',
+          'チタンを高温炉へ投資する（目標Lv.30）。',
+          '各レベル初ゾンビ、毎日のウォーカー、発掘地、スノーボール餌やりを行う。',
+          'ドゥームエリートのラリーに手動で参加する（自動参加NG！）。'
+        ],
+        footerMotto: '❄️ 団結すれば氷の中でも炎となる！シーズン2を制覇しよう！ 🔥',
+        copyBtn: '📋 同盟チャット用に要約をコピー',
+        footerNote: '極寒サバイバルガイド • Last War S2（第1週）• GitHub Pages対応。',
+        toastWarm: '炉オンモード：暖かく保護されています。',
+        toastBlizzard: '吹雪警報！同盟の炉の近くに留まってください。',
+        toastDonate: '同盟の炉に石炭 +1,000 を寄付しました！',
+        toastOverdriveOn: 'オーバードライブON！熱ドームが拡大しました。',
+        toastOverdriveOff: 'オーバードライブOFF。',
+        toastPowerOff: '炉をOFFにしました。凍結に注意！',
+        toastPowerOn: '炉を再びONにしました。',
+        toastReset: 'チェックリストをリセットしました。',
+        toastComplete: '100%完了！シーズン2の準備は万端です。',
+        toastCopied: '要約をコピーしました！同盟チャットに貼り付けてください。',
+        summaryText: '❄️🔥 第1週まとめ - LAST WAR S2 🔥❄️\n1) 初日に同盟の炉へ移転＆毎日石炭寄付。\n2) チタン工場をLv.15にして次を解放（1レベル+720/時）。\n3) 高温炉をLv.30目標で強化（VR＆+15%軍事施設）。\n4) 初ゾンビ・毎日のウォーカー・発掘地・スノーボール。\n🚨 DOOM ELITE：必ず手動でアクティブ参加！自動参加NG！'
+      },
+
+      ar: {
+        pageTitle: '❄️🔥 دليل البقاء القطبي: Last War الموسم 2 (الأسبوع 1)',
+        modeWarm: 'وضع الفرن الدافئ',
+        modeBlizzard: 'وضع العاصفة الثلجية',
+        heroBadge: '🛡️ العملية القطبية • التحالف جاهز',
+        heroTitlePre: '❄️🔥 دليل البقاء القطبي:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'الدليل الشامل للأسبوع الأول لجميع أعضاء التحالف. استعدوا للبرد أيها القادة! كل ما تحتاجونه لتجنب التجمد والنمو بسرعة والسيطرة معاً منذ اليوم الأول.',
+        navRoadmap: '🗺️ الخطة',
+        navResources: '⛏️ الموارد',
+        navBuildings: '🏗️ المباني',
+        navCalc: '🧮 الحاسبة',
+        navFurnace: '🏰 فرن التحالف',
+        navChecklist: '✅ القائمة',
+        roadKicker: 'خطة العمل الفورية',
+        roadTitle: '🗺️ خارطة البقاء للأسبوع الأول: 4 خطوات رئيسية',
+        roadSub: 'اتبع هذا الترتيب في الأسبوع الأول لتتفوق على جميع التحالفات المنافسة.',
+        step1Title: 'انتقل لفرن التحالف',
+        step1Desc: 'انقل قاعدتك حول فرن التحالف في اليوم الأول وتبرع بالفحم يومياً.',
+        step2Title: 'المصانع لمستوى 15',
+        step2Desc: 'طور كل مصنع تيتانيوم لمستوى 15 لفتح المصنع التالي (4 مجاناً + الخامس بالتذكرة الأسبوعية).',
+        step3Title: 'الفرن عالي الحرارة',
+        step3Desc: 'طور فرنك الشخصي لزيادة مقاومة الفيروس والحرارة. الهدف: المستوى 30!',
+        step4Title: 'حشود نشطة فقط',
+        step4Desc: 'انضم لحشود Doom Elite يدوياً بلاعبين نشطين. لا تعتمد على الانضمام التلقائي!',
+        resKicker: 'الاقتصاد القطبي',
+        resTitle: '⛏️ الموارد الموسمية: سبيكة التيتانيوم والفحم',
+        resSub: 'بدون هذين الموردين في الخريطة الجليدية، ستتجمد قاعدتك ويتوقف تقدمك.',
+        whatFor: 'فيمَ يُستخدم؟',
+        howToGet: 'كيف تحصل عليه؟',
+        titTag: 'قوة قاعدتك',
+        titTitle: 'سبيكة التيتانيوم',
+        titUses: [
+          'بناء وترقية مباني الموسم 2: الفرن عالي الحرارة، مصنع التيتانيوم، والمولد الحراري.',
+          'فتح مشاريع خاصة في مركز الأبحاث.',
+          'التقدم في أهداف ومهام الموسم.'
+        ],
+        titGet: [
+          'مكافأة القتل الأول لكل مستوى من الزومبي.',
+          'إكمال مهام الموسم الثاني.',
+          'ترقية الفرن عالي الحرارة.',
+          'أول قتل يومي لوحش Doom Walker.',
+          'تذاكر "عودة البطل" في حدث عودة الأسطورة.',
+          'أول احتلال لمدينة أو موقع تنقيب.'
+        ],
+        coalTag: 'الوقود الذي يبقيك حياً',
+        coalTitle: 'الفحم',
+        coalUses: [
+          'تدفئة قاعدتك عبر الفرن عالي الحرارة.',
+          'بناء وترقية المباني الموسمية.',
+          'تفعيل الأبحاث وتحسين درجات الحرارة.'
+        ],
+        coalGet: [
+          'القتل الأول للزومبي ومهام الموسم.',
+          'السيطرة على حفريات التحالف (تنتج الفحم باستمرار).',
+          'ترقية الفرن عالي الحرارة.',
+          'تذاكر "عودة البطل" في حدث عودة الأسطورة.',
+          'التذكرة الأسبوعية، تذكرة المعركة الموسمية، وجمع الإمدادات.',
+          'أول احتلال لمدينة أو موقع تنقيب.',
+          'حدث "الأطباق القطبية" بإطعام كرة الثلج 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 تنبيه قتالي: لا للانضمام التلقائي في حشود DOOM ELITE!',
+        alertBody: 'يجب ملء حشود DOOM ELITE بلاعبين نشطين. انتظار الامتلاء التلقائي لا يعطي نفس التأثير القتالي. انضم يدوياً دائماً!',
+        bldKicker: 'البنية التحتية الموسمية',
+        bldTitle: '🏗️ المباني الجديدة وحاسبة التيتانيوم',
+        bldSub: 'تعرّف على كل مبنى جديد وخطط لإنتاجك من التيتانيوم.',
+        b1Title: '🏭 مصنع سبائك التيتانيوم',
+        b1Points: [
+          '+720 تيتانيوم/ساعة لكل مستوى (الترقية من 10→11 تعطي نفس الزيادة من 15→16).',
+          '⭐ القاعدة الذهبية: المستوى 15 يفتح المصنع التالي (حتى 4 مجاناً؛ الخامس بالتذكرة الأسبوعية).',
+          'الحد الأقصى: المستوى 30 بغض النظر عن مستوى مقرك الرئيسي.'
+        ],
+        b2Title: '🔥 الفرن عالي الحرارة',
+        b2Points: [
+          'يدفئ قاعدتك (الحرارة الأساسية + التشغيل الفائق) ويزيد مقاومة الفيروس (VR).',
+          'يُرقى باستخدام سبيكة التيتانيوم حتى المستوى 30.',
+          'لوحة تحكم بسيطة: تشغيل/إيقاف، تشغيل فائق، وتفعيل تلقائي أثناء العواصف.'
+        ],
+        b3Title: '🚀 المباني العسكرية المؤقتة',
+        b3Points: [
+          'تُفتح عند وصول الفرن عالي الحرارة إلى المستوى 30.',
+          'تعزيز ضرر تدريجي يصل إلى +15% عند المستوى 30 (الدبابات، الطائرات، أو الصواريخ).',
+          'مدة محدودة: تختفي بنهاية الموسم الثاني.'
+        ],
+        calcKicker: 'أداة تفاعلية',
+        calcTitle: '🧮 حاسبة إنتاج التيتانيوم',
+        calcSub: 'حرّك مستويات مصانعك (0–30) لحساب إنتاجك بالساعة واليوم مباشرة.',
+        calcPassToggle: '🎟️ تفعيل المصنع الخامس (التذكرة الأسبوعية)',
+        factoryWord: '🏭 مصنع',
+        factory5Word: '🎟️ مصنع 5 (التذكرة الأسبوعية)',
+        lvlShort: 'مستوى',
+        unlockNext: '✅ تم فتح المصنع التالي!',
+        unlockDone: '⭐ وصلت لمستوى 15+!',
+        calcPerHour: 'التيتانيوم في الساعة',
+        calcPerDay: 'التيتانيوم في اليوم',
+        calcTip: '💡 نصيحة: كل مستوى يضيف +720/ساعة. ارفع كل مصنع لمستوى 15 أولاً لفتح المصنع التالي ومضاعفة الإنتاج.',
+        afKicker: 'العمل الجماعي',
+        afTitle: '🏰 فرن التحالف',
+        afSub: 'اجتمعوا حول النار وإلا سنتجمد جميعاً!',
+        afHowTitle: '🛠️ كيف يعمل وكيف نحافظ عليه',
+        afPoints: [
+          'يضعه قادة R4/R5 في اليوم الأول.',
+          'يُبنى مثل نقطة متقدمة (يمكن لـ 20 عضواً المشاركة في البناء).',
+          'تدفئة فورية بدون وقت انتظار بمجرد وضعه.',
+          'تدفئة شخصية مجانية داخل نطاقه (لا يستهلك فحمك الشخصي).',
+          'يستمر بفضل تبرعات الفحم اليومية، ويُقوى بأبحاث التحالف وتفعيل R4/R5.',
+          'نقله لاحقاً مكلف بالموارد ومحصور بـ R4/R5 فقط.'
+        ],
+        afReasonsTitle: '🎯 3 أسباب استراتيجية للانتقال بجانب فرن التحالف',
+        afReasons: [
+          'توفير الفحم والطاقة الشخصية منذ الدقيقة الأولى.',
+          'إنتاج مثالي بنسبة 100% لمصانع التيتانيوم والفرن.',
+          'حماية من العواصف الثلجية (بدءاً من الأسبوع 2): يمنع تجمد القاعدة وتوقف وظائف المقر.'
+        ],
+        simTitle: 'محاكي: فرن التحالف',
+        simBurning: '🔥 مشتعل',
+        simOverdriveStatus: '⚡ طاقة قصوى',
+        simOffStatus: '❄️ متوقف',
+        simTempLabel: 'درجة حرارة القبة الحرارية',
+        simCoalReserve: 'مخزون الفحم',
+        simUsage: 'الاستهلاك',
+        simBurnTime: 'الوقت المتبقي',
+        simDonateBtn: 'تبرع بالفحم (+1,000) 🔥',
+        simPowerOn: '🔌 التشغيل: ON',
+        simPowerOff: '🔌 التشغيل: OFF',
+        simOverdriveBtn: '⚡ طاقة قصوى',
+        chkKicker: 'تقدمك الشخصي محفوظ تلقائياً',
+        chkTitle: '✅ قائمة مهام الأسبوع الأول',
+        chkProgress: 'مكتمل',
+        chkReset: 'إعادة تعيين',
+        chkCongratsTitle: '🎉 القائد جاهز 100% للموسم الثاني! 🔥❄️',
+        chkCongratsSub: 'أكملت جميع تجهيزات الأسبوع الأول. حان وقت السيطرة على الخريطة القطبية!',
+        chkItems: [
+          'انقل قاعدتك حول فرن التحالف في اليوم الأول.',
+          'تبرع بالفحم يومياً لفرن التحالف.',
+          'ارفع مصانع التيتانيوم لمستوى 15 لفتح المصانع التالية.',
+          'استثمر التيتانيوم في الفرن عالي الحرارة (الهدف: مستوى 30).',
+          'اقتل أول زومبي لكل مستوى، والوحش اليومي، والحفريات وأطعم كرة الثلج.',
+          'انضم لحشود Doom Elite يدوياً بلاعبين نشطين (لا للتلقائي!).'
+        ],
+        footerMotto: '❄️ معاً نحن نار في قلب الجليد! لنكتسح الموسم الثاني! 🔥',
+        copyBtn: '📋 نسخ الملخص السريع لدردشة التحالف',
+        footerNote: 'دليل البقاء القطبي • Last War الموسم 2 (الأسبوع 1) • جاهز لـ GitHub Pages.',
+        toastWarm: 'وضع الفرن الدافئ: منطقة دافئة ومحمية.',
+        toastBlizzard: 'تنبيه عاصفة ثلجية! ابقَ بالقرب من فرن التحالف.',
+        toastDonate: 'تم التبرع بـ +1,000 فحم لفرن التحالف!',
+        toastOverdriveOn: 'تم تفعيل الطاقة القصوى! توسعت القبة الحرارية.',
+        toastOverdriveOff: 'تم إيقاف الطاقة القصوى.',
+        toastPowerOff: 'تم إطفاء الفرن. احذر من التجمد!',
+        toastPowerOn: 'تم تشغيل الفرن مجدداً.',
+        toastReset: 'تمت إعادة تعيين القائمة.',
+        toastComplete: 'اكتمل 100%! أنت جاهز للموسم الثاني.',
+        toastCopied: 'تم نسخ الملخص! الصقه في دردشة التحالف.',
+        summaryText: '❄️🔥 ملخص الأسبوع 1 - LAST WAR S2 🔥❄️\n1) انقل قاعدتك حول فرن التحالف في اليوم 1 وتبرع بالفحم يومياً.\n2) ارفع مصانع التيتانيوم لمستوى 15 لفتح التالي (+720/ساعة لكل مستوى).\n3) طور الفرن عالي الحرارة نحو مستوى 30 (مقاومة فيروس + مباني عسكرية +15%).\n4) اجمع أول زومبي، الوحش اليومي، الحفريات وأطعم كرة الثلج.\n🚨 DOOM ELITE: انضم يدوياً بلاعبين نشطين، لا للانضمام التلقائي!'
+      },
+
+      pt: {
+        pageTitle: '❄️🔥 Manual de Sobrevivência Polar: Last War S2 (Semana 1)',
+        modeWarm: 'Modo Forno Ligado',
+        modeBlizzard: 'Modo Nevasca',
+        heroBadge: '🛡️ Operação Ártica • Aliança Preparada',
+        heroTitlePre: '❄️🔥 MANUAL DE SOBREVIVÊNCIA POLAR:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'Guia Definitivo da Semana 1 para Toda a Aliança. Agasalhem-se, comandantes! Tudo o que você precisa para não congelar, crescer rápido e dominar juntos desde o Dia 1.',
+        navRoadmap: '🗺️ Rota',
+        navResources: '⛏️ Recursos',
+        navBuildings: '🏗️ Edifícios',
+        navCalc: '🧮 Calculadora',
+        navFurnace: '🏰 Forno da Aliança',
+        navChecklist: '✅ Checklist',
+        roadKicker: 'Plano de Ação Imediato',
+        roadTitle: '🗺️ Rota de Sobrevivência: 4 Passos-Chave',
+        roadSub: 'Siga esta ordem na Semana 1 para sair na frente das alianças rivais.',
+        step1Title: 'Mude para o Forno',
+        step1Desc: 'Posicione sua base ao redor do Forno da Aliança no Dia 1 e doe carvão diariamente.',
+        step2Title: 'Fábricas no Nv. 15',
+        step2Desc: 'Suba cada Fábrica de Titânio ao Nv. 15 para liberar a próxima (4 grátis + 5ª no Passe Semanal).',
+        step3Title: 'Forno de Alta Temp.',
+        step3Desc: 'Melhore seu Forno pessoal para Resistência Viral e calor. Meta: Nível 30!',
+        step4Title: 'Rallies Ativos',
+        step4Desc: 'Entre manualmente nos Doom Elite com jogadores ativos. Nada de automático!',
+        resKicker: 'Economia Polar',
+        resTitle: '⛏️ Recursos Sazonais: Liga de Titânio e Carvão',
+        resSub: 'Sem esses dois recursos no mapa de gelo, sua base congela e o progresso para.',
+        whatFor: 'Para que serve?',
+        howToGet: 'Como conseguir?',
+        titTag: 'O músculo da sua base',
+        titTitle: 'Liga de Titânio',
+        titUses: [
+          'Construir e melhorar edifícios da S2: Forno de Alta Temperatura, Fábrica de Titânio e Gerador Térmico.',
+          'Desbloquear projetos especiais no Centro de Pesquisa.',
+          'Avançar nos objetivos da temporada.'
+        ],
+        titGet: [
+          'Primeira eliminação de zumbi de cada nível.',
+          'Completar missões da temporada.',
+          'Subir o nível do Forno de Alta Temperatura.',
+          'Primeira eliminação diária de um Caminhante da Perdição.',
+          'Ingressos "O Retorno do Herói" no evento O Retorno da Lenda.',
+          'Primeira captura de uma cidade ou escavação.'
+        ],
+        coalTag: 'Combustível da sobrevivência',
+        coalTitle: 'Carvão',
+        coalUses: [
+          'Manter sua base aquecida pelo Forno de Alta Temperatura.',
+          'Construir e melhorar estruturas sazonais.',
+          'Ativar pesquisas e otimização de temperatura.'
+        ],
+        coalGet: [
+          'Primeiro zumbi de cada nível e missões da temporada.',
+          'Capturar escavações da aliança (produzem carvão continuamente).',
+          'Subir o nível do Forno de Alta Temperatura.',
+          'Ingressos "O Retorno do Herói" no evento O Retorno da Lenda.',
+          'Passe Semanal, Passe de Batalha Sazonal e coleta de suprimentos.',
+          'Primeira captura de cidade ou escavação.',
+          'Evento "Pratos Polares" alimentando o Floquinho de Neve 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 ALERTA DE COMBATE: NADA DE AUTOMÁTICO NOS DOOM ELITE!',
+        alertBody: 'As reuniões (rallies) contra DOOM ELITE devem ser preenchidas por JOGADORES ATIVOS. Esperar preenchimento automático NÃO tem o mesmo efeito de combate. Entre manualmente!',
+        bldKicker: 'Infraestrutura Sazonal',
+        bldTitle: '🏗️ Novos Edifícios e Calculadora',
+        bldSub: 'Entenda cada estrutura e planeje sua produção de titânio.',
+        b1Title: '🏭 Fábrica de Liga de Titânio',
+        b1Points: [
+          '+720 titânio/hora por nível (subir do Nv. 10→11 dá o mesmo ganho do Nv. 15→16).',
+          '⭐ REGRA DE OURO: O Nível 15 desbloqueia a próxima fábrica (até 4 grátis; a 5ª via Passe Semanal).',
+          'Nível máximo: 30, independente do nível do seu QG.'
+        ],
+        b2Title: '🔥 Forno de Alta Temperatura',
+        b2Points: [
+          'Aquece a base (calor base + Sobrecarga) e aumenta a Resistência Viral (RV).',
+          'Melhorado com Liga de Titânio até o Nível 30.',
+          'Painel simples: ON/OFF, Sobrecarga e ativação automática em nevascas.'
+        ],
+        b3Title: '🚀 Edifícios Militares Temporários',
+        b3Points: [
+          'Desbloqueados quando o Forno de Alta Temperatura atinge o Nível 30.',
+          'Bônus progressivo de dano de até +15% no Nv. 30 (Tanques, Aeronaves ou Mísseis).',
+          'Temporários: desaparecem no final da Temporada 2.'
+        ],
+        calcKicker: 'Ferramenta Interativa',
+        calcTitle: '🧮 Calculadora de Produção de Titânio',
+        calcSub: 'Ajuste os níveis (0–30) das suas fábricas para ver a produção por hora e por dia.',
+        calcPassToggle: '🎟️ Ativar 5ª Fábrica (Passe Semanal)',
+        factoryWord: '🏭 Fábrica',
+        factory5Word: '🎟️ Fábrica 5 (Passe Semanal)',
+        lvlShort: 'Nv.',
+        unlockNext: '✅ Próxima desbloqueada!',
+        unlockDone: '⭐ Nv. 15+ alcançado!',
+        calcPerHour: 'Titânio por Hora',
+        calcPerDay: 'Titânio por Dia',
+        calcTip: '💡 Dica: Cada nível soma +720/h. Leve cada fábrica ao Nv. 15 primeiro para liberar a próxima e multiplicar sua produção.',
+        afKicker: 'Trabalho em Equipe',
+        afTitle: '🏰 O Forno da Aliança',
+        afSub: 'Todos juntos ao redor do fogo ou congelamos!',
+        afHowTitle: '🛠️ Como funciona e como manter',
+        afPoints: [
+          'Posicionado no Dia 1 pelos líderes R4/R5.',
+          'Construído como um posto avançado (até 20 membros podem ajudar).',
+          'Calor instantâneo sem tempo de espera após posicionado.',
+          'Aquecimento pessoal GRÁTIS dentro do raio (não gasta seu carvão pessoal).',
+          'Mantido com doações diárias de carvão e fortalecido por tecnologia da aliança e ativação R4/R5.',
+          'Realocar depois custa muitos recursos e só R4/R5 podem fazer.'
+        ],
+        afReasonsTitle: '🎯 3 Razões Estratégicas para Mudar Perto do Forno',
+        afReasons: [
+          'Economize carvão e energia pessoal desde o primeiro minuto.',
+          'Produção 100% otimizada nas Fábricas de Titânio e Forno.',
+          'Proteção contra nevascas (a partir da Semana 2): evita que sua base congele e bloqueie funções do QG.'
+        ],
+        simTitle: 'Simulador: Forno da Aliança',
+        simBurning: '🔥 QUEIMANDO',
+        simOverdriveStatus: '⚡ SOBRECARGA',
+        simOffStatus: '❄️ DESLIGADO',
+        simTempLabel: 'Temperatura da cúpula protetora',
+        simCoalReserve: 'Reserva de Carvão',
+        simUsage: 'Consumo',
+        simBurnTime: 'Tempo restante',
+        simDonateBtn: 'Doar Carvão (+1.000) 🔥',
+        simPowerOn: '🔌 Energia: ON',
+        simPowerOff: '🔌 Energia: OFF',
+        simOverdriveBtn: '⚡ Sobrecarga',
+        chkKicker: 'Progresso Salvo Automaticamente',
+        chkTitle: '✅ Checklist da Semana 1',
+        chkProgress: 'Concluído',
+        chkReset: 'Reiniciar lista',
+        chkCongratsTitle: '🎉 COMANDANTE 100% PRONTO PARA A TEMPORADA 2! 🔥❄️',
+        chkCongratsSub: 'Você completou toda a preparação da Semana 1. Hora de dominar o mapa polar!',
+        chkItems: [
+          'Mudar sua base ao redor do Forno da Aliança no Dia 1.',
+          'Doar carvão diariamente ao Forno da Aliança.',
+          'Subir suas Fábricas de Titânio ao Nv. 15 para liberar as próximas.',
+          'Investir titânio no Forno de Alta Temperatura (meta: Nv. 30).',
+          'Abater primeiro zumbi de cada nível, Caminhante diário, escavações e alimentar Floquinho.',
+          'Entrar manualmente nos rallies de Doom Elite (nada de automático!).'
+        ],
+        footerMotto: '❄️ Unidos somos fogo no meio do gelo! Vamos com tudo na Temporada 2! 🔥',
+        copyBtn: '📋 Copiar Resumo Rápido para o Chat da Aliança',
+        footerNote: 'Manual de Sobrevivência Polar • Last War S2 (Semana 1) • Pronto para GitHub Pages.',
+        toastWarm: 'Modo Forno Ligado: área aquecida e protegida.',
+        toastBlizzard: 'Alerta de Nevasca! Fique perto do Forno da Aliança.',
+        toastDonate: '+1.000 Carvão doado ao Forno da Aliança!',
+        toastOverdriveOn: 'Sobrecarga ativada! Cúpula de calor expandida.',
+        toastOverdriveOff: 'Sobrecarga desativada.',
+        toastPowerOff: 'Forno desligado. Cuidado com o frio!',
+        toastPowerOn: 'Forno ligado novamente.',
+        toastReset: 'Checklist reiniciada.',
+        toastComplete: '100% Concluído! Pronto para dominar a S2.',
+        toastCopied: 'Resumo copiado! Cole no chat da sua aliança.',
+        summaryText: '❄️🔥 RESUMO SEMANA 1 - LAST WAR S2 🔥❄️\n1) Mude-se para perto do Forno da Aliança no Dia 1 e doe carvão todo dia.\n2) Suba Fábricas de Titânio ao Nv. 15 para liberar a próxima (+720/h por nível).\n3) Evolua o Forno de Alta Temp. rumo ao Nv. 30 (RV + edifícios militares +15%).\n4) Faça primeiro zumbi, Caminhante diário, escavações e alimente o Floquinho.\n🚨 DOOM ELITE: Entre manualmente com jogadores ativos, nada de automático!'
+      },
+
+      vi: {
+        pageTitle: '❄️🔥 Cẩm Nang Sinh Tồn Vùng Cực: Last War S2 (Tuần 1)',
+        modeWarm: 'Chế Độ Lò Ấm',
+        modeBlizzard: 'Chế Độ Bão Tuyết',
+        heroBadge: '🛡️ Chiến Dịch Bắc Cực • Liên Minh Sẵn Sàng',
+        heroTitlePre: '❄️🔥 CẨM NANG SINH TỒN VÙNG CỰC:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: 'Hướng dẫn Tuần 1 đầy đủ cho cả Liên Minh. Giữ ấm nhé các chỉ huy! Mọi thứ bạn cần để không bị đóng băng, tăng trưởng thần tốc và chiến thắng từ Ngày 1.',
+        navRoadmap: '🗺️ Lộ Trình',
+        navResources: '⛏️ Tài Nguyên',
+        navBuildings: '🏗️ Công Trình',
+        navCalc: '🧮 Máy Tính',
+        navFurnace: '🏰 Lò Liên Minh',
+        navChecklist: '✅ Danh Sách',
+        roadKicker: 'Kế Hoạch Hành Động Ngay',
+        roadTitle: '🗺️ Lộ Trình Sinh Tồn Tuần 1: 4 Bước Chính',
+        roadSub: 'Làm theo thứ tự này trong Tuần 1 để vượt xa các liên minh đối thủ.',
+        step1Title: 'Di Chuyển Tới Lò',
+        step1Desc: 'Chuyển căn cứ quanh Lò Liên Minh ngay Ngày 1 và đóng góp than mỗi ngày.',
+        step2Title: 'Nhà Máy Lên Cấp 15',
+        step2Desc: 'Nâng mỗi Nhà Máy Titan lên Cấp 15 để mở khóa nhà máy tiếp theo (4 miễn phí + cái thứ 5 qua Vé Tuần).',
+        step3Title: 'Lò Nhiệt Độ Cao',
+        step3Desc: 'Nâng cấp Lò cá nhân để tăng Kháng Virus và nhiệt độ. Mục tiêu: Cấp 30!',
+        step4Title: 'Tập Kết Chủ Động',
+        step4Desc: 'Tham gia rally Doom Elite thủ công bằng người chơi online. Không dùng tự động!',
+        resKicker: 'Kinh Tế Vùng Cực',
+        resTitle: '⛏️ Tài Nguyên Mùa: Hợp Kim Titan & Than',
+        resSub: 'Thiếu 2 tài nguyên này trên bản đồ băng, căn cứ sẽ đóng băng và ngừng phát triển.',
+        whatFor: 'Dùng để làm gì?',
+        howToGet: 'Cách kiếm?',
+        titTag: 'Sức mạnh căn cứ',
+        titTitle: 'Hợp Kim Titan',
+        titUses: [
+          'Xây và nâng cấp công trình S2: Lò Nhiệt Độ Cao, Nhà Máy Titan và Máy Phát Nhiệt.',
+          'Mở khóa dự án đặc biệt trong Trung Tâm Nghiên Cứu.',
+          'Hoàn thành các mục tiêu mùa giải.'
+        ],
+        titGet: [
+          'Thưởng tiêu diệt lần đầu mỗi cấp zombie.',
+          'Hoàn thành nhiệm vụ mùa giải.',
+          'Nâng cấp Lò Nhiệt Độ Cao.',
+          'Tiêu diệt Doom Walker đầu tiên mỗi ngày.',
+          'Vé "Sự trở lại của Anh hùng" trong sự kiện Sự trở lại của Huyền thoại.',
+          'Chiếm thành phố hoặc khu khai quật lần đầu.'
+        ],
+        coalTag: 'Nhiên liệu duy trì sự sống',
+        coalTitle: 'Than',
+        coalUses: [
+          'Sưởi ấm căn cứ qua Lò Nhiệt Độ Cao.',
+          'Xây dựng và nâng cấp công trình theo mùa.',
+          'Kích hoạt nghiên cứu và tối ưu nhiệt độ.'
+        ],
+        coalGet: [
+          'Diệt zombie lần đầu mỗi cấp và nhiệm vụ mùa.',
+          'Chiếm khu khai quật liên minh (sản xuất than liên tục).',
+          'Nâng cấp Lò Nhiệt Độ Cao.',
+          'Vé "Sự trở lại của Anh hùng" trong sự kiện Sự trở lại của Huyền thoại.',
+          'Vé Tuần, Vé Chiến Đấu Mùa và thu thập tiếp tế.',
+          'Chiếm thành phố hoặc khu khai quật lần đầu.',
+          'Sự kiện "Món Ăn Vùng Cực" cho Bông Tuyết ăn 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 CẢNH BÁO CHIẾN ĐẤU: KHÔNG DÙNG TỰ ĐỘNG KHI ĐÁNH DOOM ELITE!',
+        alertBody: 'Các cuộc tập kết (rally) đánh DOOM ELITE phải do NGƯỜI CHƠI HOẠT ĐỘNG lấp đầy. Chờ tự động tham gia KHÔNG có cùng hiệu quả chiến đấu. Hãy tham gia thủ công!',
+        bldKicker: 'Hạ Tầng Mùa Giải',
+        bldTitle: '🏗️ Công Trình Mới & Máy Tính Titan',
+        bldSub: 'Nắm rõ từng công trình mới và tính toán sản lượng Titan của bạn.',
+        b1Title: '🏭 Nhà Máy Hợp Kim Titan',
+        b1Points: [
+          '+720 Titan/giờ mỗi cấp (lên cấp 10→11 tăng y hệt cấp 15→16).',
+          '⭐ QUY TẮC VÀNG: Cấp 15 mở khóa nhà máy tiếp theo (tối đa 4 miễn phí; cái thứ 5 qua Vé Tuần).',
+          'Cấp tối đa: 30, không phụ thuộc cấp Nhà Chính (HQ).'
+        ],
+        b2Title: '🔥 Lò Nhiệt Độ Cao',
+        b2Points: [
+          'Sưởi ấm căn cứ (nhiệt cơ bản + Quá Tải) và tăng Kháng Virus (VR).',
+          'Nâng cấp bằng Hợp Kim Titan lên tối đa Cấp 30.',
+          'Bảng điều khiển đơn giản: BẬT/TẮT, Quá Tải và tự bật khi có bão tuyết.'
+        ],
+        b3Title: '🚀 Công Trình Quân Sự Tạm Thời',
+        b3Points: [
+          'Mở khóa khi Lò Nhiệt Độ Cao đạt Cấp 30.',
+          'Tăng sát thương tối đa +15% ở cấp 30 (Xe Tăng, Máy Bay hoặc Tên Lửa).',
+          'Có thời hạn: sẽ biến mất khi kết thúc Mùa 2.'
+        ],
+        calcKicker: 'Công Cụ Tương Tác',
+        calcTitle: '🧮 Máy Tính Sản Lượng Titan',
+        calcSub: 'Điều chỉnh cấp nhà máy (0–30) để xem sản lượng theo giờ và theo ngày.',
+        calcPassToggle: '🎟️ Bật Nhà Máy 5 (Vé Tuần)',
+        factoryWord: '🏭 Nhà Máy',
+        factory5Word: '🎟️ Nhà Máy 5 (Vé Tuần)',
+        lvlShort: 'Cấp',
+        unlockNext: '✅ Đã mở nhà máy tiếp theo!',
+        unlockDone: '⭐ Đạt Cấp 15+!',
+        calcPerHour: 'Titan mỗi Giờ',
+        calcPerDay: 'Titan mỗi Ngày',
+        calcTip: '💡 Mẹo: Mỗi cấp tăng +720/giờ. Hãy ưu tiên nâng từng nhà máy lên Cấp 15 để mở khóa cái tiếp theo.',
+        afKicker: 'Tinh Thần Đồng Đội',
+        afTitle: '🏰 Lò Liên Minh',
+        afSub: 'Quây quần quanh ngọn lửa hoặc đóng băng một mình!',
+        afHowTitle: '🛠️ Cách hoạt động và duy trì',
+        afPoints: [
+          'Do lãnh đạo R4/R5 đặt vào Ngày 1.',
+          'Xây như tiền đồn (tối đa 20 thành viên cùng xây).',
+          'Sưởi ấm tức thì, không cần chờ sau khi đặt.',
+          'Sưởi ấm cá nhân MIỄN PHÍ trong phạm vi (không tốn than cá nhân).',
+          'Duy trì bằng đóng góp than hằng ngày; tăng sức mạnh qua công nghệ liên minh & R4/R5.',
+          'Di dời sau này rất tốn tài nguyên và chỉ R4/R5 làm được.'
+        ],
+        afReasonsTitle: '🎯 3 Lý Do Chiến Lược Cần Chuyển Gần Lò Liên Minh',
+        afReasons: [
+          'Tiết kiệm than và năng lượng cá nhân ngay từ phút đầu.',
+          'Đảm bảo hiệu suất 100% cho Nhà Máy Titan và Lò.',
+          'Lá chắn bão tuyết (từ Tuần 2): tránh bị đóng băng căn cứ và khóa chức năng HQ.'
+        ],
+        simTitle: 'Mô Phỏng: Lò Liên Minh',
+        simBurning: '🔥 ĐANG CHÁY',
+        simOverdriveStatus: '⚡ QUÁ TẢI',
+        simOffStatus: '❄️ ĐÃ TẮT',
+        simTempLabel: 'Nhiệt độ vòm bảo vệ',
+        simCoalReserve: 'Kho Than',
+        simUsage: 'Tiêu thụ',
+        simBurnTime: 'Thời gian còn lại',
+        simDonateBtn: 'Đóng Góp Than (+1,000) 🔥',
+        simPowerOn: '🔌 Nguồn: BẬT',
+        simPowerOff: '🔌 Nguồn: TẮT',
+        simOverdriveBtn: '⚡ Quá Tải',
+        chkKicker: 'Tiến Độ Cá Nhân Tự Lưu',
+        chkTitle: '✅ Danh Sách Việc Làm Tuần 1',
+        chkProgress: 'Hoàn thành',
+        chkReset: 'Đặt lại',
+        chkCongratsTitle: '🎉 CHỈ HUY SẴN SÀNG 100% CHO MÙA 2! 🔥❄️',
+        chkCongratsSub: 'Bạn đã hoàn tất mọi chuẩn bị Tuần 1. Cùng chinh phục bản đồ băng nào!',
+        chkItems: [
+          'Di chuyển căn cứ quanh Lò Liên Minh ngay Ngày 1.',
+          'Đóng góp than mỗi ngày cho Lò Liên Minh.',
+          'Nâng Nhà Máy Titan lên Cấp 15 để mở các nhà máy tiếp theo.',
+          'Đầu tư Titan vào Lò Nhiệt Độ Cao (mục tiêu Cấp 30).',
+          'Diệt zombie đầu mỗi cấp, Doom Walker ngày, khai quật & cho Bông Tuyết ăn.',
+          'Tham gia rally Doom Elite thủ công bằng người chơi online (không tự động!).'
+        ],
+        footerMotto: '❄️ Đoàn kết là ngọn lửa giữa băng giá! Bùng nổ Mùa 2 nào! 🔥',
+        copyBtn: '📋 Sao Chép Tóm Tắt Cho Chat Liên Minh',
+        footerNote: 'Cẩm Nang Sinh Tồn Vùng Cực • Last War S2 (Tuần 1) • Sẵn sàng cho GitHub Pages.',
+        toastWarm: 'Chế Độ Lò Ấm: ấm áp và an toàn.',
+        toastBlizzard: 'Cảnh báo Bão Tuyết! Hãy ở sát Lò Liên Minh.',
+        toastDonate: 'Đã đóng góp +1,000 Than cho Lò Liên Minh!',
+        toastOverdriveOn: 'Đã bật Quá Tải! Vòm nhiệt đã mở rộng.',
+        toastOverdriveOff: 'Đã tắt Quá Tải.',
+        toastPowerOff: 'Lò đã tắt. Cẩn thận đóng băng!',
+        toastPowerOn: 'Lò đã bật lại.',
+        toastReset: 'Đã đặt lại danh sách.',
+        toastComplete: 'Hoàn thành 100%! Sẵn sàng chinh phục S2.',
+        toastCopied: 'Đã sao chép tóm tắt! Hãy dán vào chat liên minh.',
+        summaryText: '❄️🔥 TÓM TẮT TUẦN 1 - LAST WAR S2 🔥❄️\n1) Chuyển về quanh Lò Liên Minh Ngày 1 & góp than mỗi ngày.\n2) Nâng Nhà Máy Titan lên Cấp 15 để mở cái tiếp theo (+720/giờ mỗi cấp).\n3) Nâng Lò Nhiệt Độ Cao hướng tới Cấp 30 (VR + công trình quân sự +15%).\n4) Đánh zombie lần đầu, Walker ngày, khai quật & cho Bông Tuyết ăn.\n🚨 DOOM ELITE: Vào rally thủ công, không dùng tự động!'
+      },
+
+      ko: {
+        pageTitle: '❄️🔥 극지 생존 가이드: Last War 시즌2 (1주차)',
+        modeWarm: '용광로 온기 모드',
+        modeBlizzard: '눈보라 모드',
+        heroBadge: '🛡️ 극지 작전 • 연맹 완벽 대비',
+        heroTitlePre: '❄️🔥 극지 생존 가이드:',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: '연맹원 모두를 위한 시즌2 1주차 완벽 매뉴얼. 따뜻하게 챙겨 입으세요, 사령관님! 얼어붙지 않고 빠르게 성장해 1일차부터 승리하는 모든 핵심 정보입니다.',
+        navRoadmap: '🗺️ 로드맵',
+        navResources: '⛏️ 자원',
+        navBuildings: '🏗️ 건물',
+        navCalc: '🧮 계산기',
+        navFurnace: '🏰 연맹 용광로',
+        navChecklist: '✅ 체크리스트',
+        roadKicker: '즉시 실행 플랜',
+        roadTitle: '🗺️ 1주차 생존 로드맵: 핵심 4단계',
+        roadSub: '1주차에 이 순서대로 진행하면 다른 연맹보다 훨씬 빠르게 성장할 수 있습니다.',
+        step1Title: '연맹 용광로로 이전',
+        step1Desc: '1일차에 연맹 용광로 주변으로 기지를 옮기고 매일 석탄을 기부하세요.',
+        step2Title: '공장 Lv.15 달성',
+        step2Desc: '티타늄 공장을 Lv.15까지 올려 다음 공장을 해금하세요 (무료 4개 + 주간 패스 5번째).',
+        step3Title: '고온 용광로 강화',
+        step3Desc: '바이러스 저항과 난방을 위해 개인 용광로를 업그레이드하세요. 목표: Lv.30!',
+        step4Title: '수동 집결 참여',
+        step4Desc: '둠 엘리트 집결은 반드시 접속 중인 연맹원이 수동으로 참여하세요. 자동 참여 금지!',
+        resKicker: '극지 경제',
+        resTitle: '⛏️ 시즌 자원: 티타늄 합금 & 석탄',
+        resSub: '이 두 자원이 없으면 기지가 얼어붙고 성장이 멈춥니다.',
+        whatFor: '어디에 사용되나요?',
+        howToGet: '어떻게 얻나요?',
+        titTag: '기지 성장의 핵심',
+        titTitle: '티타늄 합금',
+        titUses: [
+          '시즌2 건물 건설 및 업그레이드(고온 용광로, 티타늄 공장, 열 발전기).',
+          '연구 센터의 특별 프로젝트 해금.',
+          '시즌 목표 및 마일스톤 달성.'
+        ],
+        titGet: [
+          '각 레벨 좀비 최초 처치 보상.',
+          '시즌 미션 완료.',
+          '고온 용광로 레벨업 보상.',
+          '매일 둠 워커 최초 처치.',
+          '「전설의 귀환」 이벤트에서 「영웅의 귀환」 티켓 사용.',
+          '도시 또는 발굴지 최초 점령.'
+        ],
+        coalTag: '생존을 위한 연료',
+        coalTitle: '석탄',
+        coalUses: [
+          '고온 용광로를 통한 기지 난방 유지.',
+          '시즌 전용 건물 건설 및 업그레이드.',
+          '온도 최적화 및 관련 연구 활성화.'
+        ],
+        coalGet: [
+          '각 레벨 좀비 최초 처치 및 시즌 미션.',
+          '연맹 발굴지 점령 (지속적인 석탄 생산).',
+          '고온 용광로 레벨업 보상.',
+          '「전설의 귀환」 이벤트의 「영웅의 귀환」 티켓.',
+          '주간 패스, 시즌 배틀 패스 및 보급품 수령.',
+          '도시 또는 발굴지 최초 점령.',
+          '「극지 요리」 이벤트에서 눈송이 먹이 주기 🐻‍❄️.'
+        ],
+        alertTitle: '🚨 전투 경보: 둠 엘리트 집결에 자동 참여 금지!',
+        alertBody: 'DOOM ELITE 집결(랠리)은 반드시 활동 중인 플레이어로 채워야 합니다. 자동 참여를 기다리면 동일한 전투 효과를 얻을 수 없습니다. 꼭 수동으로 참여하세요!',
+        bldKicker: '시즌 인프라',
+        bldTitle: '🏗️ 신규 건물 & 티타늄 계산기',
+        bldSub: '새 건물의 특징을 익히고 티타늄 생산량을 계산해 보세요.',
+        b1Title: '🏭 티타늄 합금 공장',
+        b1Points: [
+          '레벨당 +720 티타늄/시간 (Lv.10→11과 Lv.15→16의 상승량이 동일).',
+          '⭐ 황금 규칙: Lv.15 달성 시 다음 공장 해금 (무료 4개 + 주간 패스로 5번째).',
+          '최대 Lv.30 (본부 레벨과 무관하게 업그레이드 가능).'
+        ],
+        b2Title: '🔥 고온 용광로',
+        b2Points: [
+          '기지를 따뜻하게 유지(기본 온도 + 과부하)하고 바이러스 저항(VR)을 높입니다.',
+          '티타늄 합금으로 최대 Lv.30까지 업그레이드.',
+          '간편한 제어 패널: ON/OFF, 과부하, 눈보라 시 자동 가동.'
+        ],
+        b3Title: '🚀 기간 한정 군사 건물',
+        b3Points: [
+          '고온 용광로 Lv.30 달성 시 해금.',
+          'Lv.30 기준 최대 +15% 피해 증가 (탱크, 항공기, 미사일).',
+          '시즌2 종료 시 사라지는 기간 한정 건물입니다.'
+        ],
+        calcKicker: '인터랙티브 도구',
+        calcTitle: '🧮 티타늄 생산량 계산기',
+        calcSub: '공장 레벨(0–30)을 조절해 시간당/일일 생산량을 실시간으로 확인하세요.',
+        calcPassToggle: '🎟️ 5번째 공장 활성화 (주간 패스)',
+        factoryWord: '🏭 공장',
+        factory5Word: '🎟️ 공장 5 (주간 패스)',
+        lvlShort: 'Lv.',
+        unlockNext: '✅ 다음 공장 해금됨!',
+        unlockDone: '⭐ Lv.15+ 달성!',
+        calcPerHour: '시간당 티타늄',
+        calcPerDay: '일일 티타늄',
+        calcTip: '💡 팁: 모든 레벨이 +720/시간을 추가합니다. 각 공장을 먼저 Lv.15로 올려 다음 공장을 빠르게 여세요.',
+        afKicker: '팀워크',
+        afTitle: '🏰 연맹 용광로',
+        afSub: '불꽃 주위로 모이세요! 떨어지면 얼어붙습니다!',
+        afHowTitle: '🛠️ 작동 방식 및 유지 방법',
+        afPoints: [
+          '1일차에 R4/R5 지도부가 배치합니다.',
+          '전초기지처럼 건설하며 최대 20명이 참여할 수 있습니다.',
+          '배치 즉시 대기 시간 없이 바로 난방이 시작됩니다.',
+          '범위 내 기지는 개인 석탄 소모 없이 무료 난방!',
+          '연맹원의 매일 석탄 기부로 유지되며, 연맹 시즌 기술과 R4/R5 가동으로 강화됩니다.',
+          '추후 이전은 자원 소모가 크며 R4/R5만 가능합니다.'
+        ],
+        afReasonsTitle: '🎯 연맹 용광로 주변으로 이전해야 하는 3가지 이유',
+        afReasons: [
+          '첫 순간부터 개인 석탄과 에너지를 크게 절약.',
+          '티타늄 공장과 용광로의 100% 최적 생산 유지.',
+          '2주차 눈보라 보호: 난방이 없으면 기지가 얼어붙어 본부 기능이 잠깁니다.'
+        ],
+        simTitle: '시뮬레이터: 연맹 용광로',
+        simBurning: '🔥 연소 중',
+        simOverdriveStatus: '⚡ 과부하',
+        simOffStatus: '❄️ 꺼짐',
+        simTempLabel: '보호 열기 돔 온도',
+        simCoalReserve: '석탄 보유량',
+        simUsage: '소모량',
+        simBurnTime: '남은 시간',
+        simDonateBtn: '석탄 기부 (+1,000) 🔥',
+        simPowerOn: '🔌 전원: ON',
+        simPowerOff: '🔌 전원: OFF',
+        simOverdriveBtn: '⚡ 과부하',
+        chkKicker: '개인 진행도 자동 저장',
+        chkTitle: '✅ 1주차 체크리스트',
+        chkProgress: '완료',
+        chkReset: '초기화',
+        chkCongratsTitle: '🎉 시즌2 준비 100% 완료! 🔥❄️',
+        chkCongratsSub: '1주차 준비를 모두 마쳤습니다. 극지 맵을 지배하러 가요!',
+        chkItems: [
+          '1일차에 연맹 용광로 주변으로 기지 이전하기.',
+          '매일 연맹 용광로에 석탄 기부하기.',
+          '티타늄 공장을 Lv.15로 올려 다음 공장 해금하기.',
+          '고온 용광로에 티타늄 투자하기 (목표 Lv.30).',
+          '각 레벨 첫 좀비, 일일 둠 워커, 발굴지, 눈송이 먹이 주기.',
+          '둠 엘리트 집결에 수동으로 참여하기 (자동 참여 금지!).'
+        ],
+        footerMotto: '❄️ 함께하면 얼음 속의 불꽃이 됩니다! 시즌2 파이팅! 🔥',
+        copyBtn: '📋 연맹 채팅용 요약 복사하기',
+        footerNote: '극지 생존 가이드 • Last War S2 (1주차) • GitHub Pages 지원.',
+        toastWarm: '용광로 온기 모드: 따뜻하고 안전합니다.',
+        toastBlizzard: '눈보라 경보! 연맹 용광로 가까이에 머무세요.',
+        toastDonate: '연맹 용광로에 석탄 +1,000 기부 완료!',
+        toastOverdriveOn: '과부하 ON! 보호 열기 돔이 확장되었습니다.',
+        toastOverdriveOff: '과부하 OFF.',
+        toastPowerOff: '용광로가 꺼졌습니다. 동결 주의!',
+        toastPowerOn: '용광로가 다시 켜졌습니다.',
+        toastReset: '체크리스트가 초기화되었습니다.',
+        toastComplete: '100% 완료! 시즌2 정복 준비 끝!',
+        toastCopied: '요약이 복사되었습니다! 연맹 채팅에 붙여넣으세요.',
+        summaryText: '❄️🔥 1주차 핵심 요약 - LAST WAR S2 🔥❄️\n1) 1일차 연맹 용광로 주변 이전 & 매일 석탄 기부.\n2) 티타늄 공장 Lv.15 달성해 다음 공장 해금 (레벨당 +720/시간).\n3) 고온 용광로 Lv.30 목표 강화 (VR + 군사 건물 +15%).\n4) 첫 좀비, 일일 둠 워커, 발굴지, 눈송이 챙기기.\n🚨 DOOM ELITE: 자동 참여 금지! 반드시 수동 참여!'
+      },
+
+      zh: {
+        pageTitle: '❄️🔥 极地生存指南：Last War 第二赛季（第一周）',
+        modeWarm: '熔炉温暖模式',
+        modeBlizzard: '暴风雪模式',
+        heroBadge: '🛡️ 极地行动 • 联盟全员备战',
+        heroTitlePre: '❄️🔥 极地生存指南：',
+        heroTitleHighlight: 'LAST WAR S2',
+        heroSub: '献给全联盟的第一周终极攻略。指挥官们穿暖和点！从第一天起防冻、极速发育、携手称霸所需的一切都在这里。',
+        navRoadmap: '🗺️ 路线图',
+        navResources: '⛏️ 资源',
+        navBuildings: '🏗️ 建筑',
+        navCalc: '🧮 计算器',
+        navFurnace: '🏰 联盟熔炉',
+        navChecklist: '✅ 清单',
+        roadKicker: '立即行动计划',
+        roadTitle: '🗺️ 第一周生存路线图：4大核心步骤',
+        roadSub: '第一周按此顺序推进，轻松领先其他对手联盟。',
+        step1Title: '迁至联盟熔炉旁',
+        step1Desc: '第1天将基地迁至联盟熔炉周围，并每日捐赠煤炭。',
+        step2Title: '钛工厂升至15级',
+        step2Desc: '每座钛合金工厂升到15级即可解锁下一座（免费4座 + 周卡第5座）。',
+        step3Title: '升级高温熔炉',
+        step3Desc: '升级个人高温熔炉以提升病毒抗性与供暖。目标：30级！',
+        step4Title: '活跃集结',
+        step4Desc: '攻打末日精英（Doom Elite）必须由在线玩家手动填满集结，切勿依赖自动加入！',
+        resKicker: '极地经济',
+        resTitle: '⛏️ 赛季核心资源：钛合金 & 煤炭',
+        resSub: '在冰原地图中缺少这两样资源，基地会结冰，发育将全面停滞。',
+        whatFor: '有什么用途？',
+        howToGet: '如何获取？',
+        titTag: '基地升级基石',
+        titTitle: '钛合金',
+        titUses: [
+          '建造和升级S2专属建筑：高温熔炉、钛合金工厂和热能发电机。',
+          '解锁研究中心的赛季专属科技。',
+          '推进赛季目标与里程碑。'
+        ],
+        titGet: [
+          '首次击杀各等级丧尸奖励。',
+          '完成赛季任务。',
+          '提升高温熔炉等级奖励。',
+          '每日首次击杀末日行者。',
+          '在“传奇归来”活动中使用“英雄归来”券。',
+          '首次占领城市或挖掘点。'
+        ],
+        coalTag: '维系生命的燃料',
+        coalTitle: '煤炭',
+        coalUses: [
+          '通过高温熔炉为基地供暖。',
+          '建造和升级赛季特定建筑。',
+          '激活温度优化与相关科研功能。'
+        ],
+        coalGet: [
+          '首杀各等级丧尸及赛季任务。',
+          '占领联盟挖掘点（持续产出煤炭）。',
+          '提升高温熔炉等级奖励。',
+          '在“传奇归来”活动中使用“英雄归来”券。',
+          '周卡、赛季战令及补给领取。',
+          '首次占领城市或挖掘点。',
+          '参与“极地佳肴”活动喂养雪球 🐻‍❄️。'
+        ],
+        alertTitle: '🚨 战斗警报：攻打 DOOM ELITE 禁止依赖自动集结！',
+        alertBody: '攻打 DOOM ELITE 的集结必须由【活跃玩家】手动填满。等待自动加入无法达到相同的战斗效果，看到集结请立刻手动加入！',
+        bldKicker: '赛季基建',
+        bldTitle: '🏗️ 全新建筑 & 钛合金计算器',
+        bldSub: '掌握每座新建筑的机制，精准规划钛合金产量。',
+        b1Title: '🏭 钛合金工厂',
+        b1Points: [
+          '每升1级增加 +720 钛/小时（10→11级与15→16级的增量完全相同）。',
+          '⭐ 黄金法则：升至15级解锁下一座工厂（最多4座免费，第5座通过周卡解锁）。',
+          '最高30级，不受总部（HQ）等级限制。'
+        ],
+        b2Title: '🔥 高温熔炉',
+        b2Points: [
+          '为基地供暖（基础温度 + 超频模式）并提升病毒抗性（VR）。',
+          '消耗钛合金升级，最高30级。',
+          '简洁控制面板：开关、超频模式及暴风雪自动开启。'
+        ],
+        b3Title: '🚀 临时军事建筑',
+        b3Points: [
+          '高温熔炉达到30级时解锁。',
+          '提供递进伤害加成，30级最高 +15%（坦克、飞机或导弹）。',
+          '限时建筑：第二赛季结束时消失。'
+        ],
+        calcKicker: '交互工具',
+        calcTitle: '🧮 钛合金产量计算器',
+        calcSub: '拖动各工厂等级（0–30），实时查看每小时与每日总产量。',
+        calcPassToggle: '🎟️ 开启第5座工厂（周卡）',
+        factoryWord: '🏭 工厂',
+        factory5Word: '🎟️ 工厂 5（周卡）',
+        lvlShort: '级',
+        unlockNext: '✅ 已解锁下一座！',
+        unlockDone: '⭐ 已达15级以上！',
+        calcPerHour: '每小时钛产量',
+        calcPerDay: '每日钛产量',
+        calcTip: '💡 提示：每升1级固定 +720/小时。优先把每座工厂升到15级以解锁下一座，性价比最高！',
+        afKicker: '团队协作',
+        afTitle: '🏰 联盟熔炉',
+        afSub: '紧靠火焰抱团取暖，否则就会被冻僵！',
+        afHowTitle: '🛠️ 运作方式与维护',
+        afPoints: [
+          '第1天由R4/R5管理层部署。',
+          '像前哨站一样建造，最多支持20名成员共同建造。',
+          '部署后立即生效供暖，无需等待。',
+          '范围内基地享受免费供暖（不消耗个人煤炭）。',
+          '依靠全盟每日捐赠煤炭维持；可通过联盟赛季科技和R4/R5手动强化。',
+          '后期搬迁消耗大量资源，且仅限R4/R5操作。'
+        ],
+        afReasonsTitle: '🎯 必须迁至联盟熔炉附近的3大战略理由',
+        afReasons: [
+          '从第一分钟起大幅节省个人煤炭与能源。',
+          '确保钛合金工厂和熔炉100%高效运转。',
+          '抵御暴风雪（第二周起）：未供暖的基地会结冰并锁定总部功能。'
+        ],
+        simTitle: '模拟器：联盟熔炉',
+        simBurning: '🔥 燃烧中',
+        simOverdriveStatus: '⚡ 超频中',
+        simOffStatus: '❄️ 已关闭',
+        simTempLabel: '保护热能穹顶温度',
+        simCoalReserve: '煤炭储备',
+        simUsage: '消耗速度',
+        simBurnTime: '剩余燃烧时间',
+        simDonateBtn: '捐赠煤炭 (+1,000) 🔥',
+        simPowerOn: '🔌 电源：开启',
+        simPowerOff: '🔌 电源：关闭',
+        simOverdriveBtn: '⚡ 超频模式',
+        chkKicker: '个人进度自动保存',
+        chkTitle: '✅ 第一周准备清单',
+        chkProgress: '已完成',
+        chkReset: '重置清单',
+        chkCongratsTitle: '🎉 指挥官已100%备战第二赛季！ 🔥❄️',
+        chkCongratsSub: '第一周所有准备工作已全部完成，向极地霸主进发！',
+        chkItems: [
+          '第1天将基地迁至联盟熔炉周围。',
+          '每日向联盟熔炉捐赠煤炭。',
+          '将钛合金工厂升至15级以解锁后续工厂。',
+          '将钛合金投入高温熔炉（目标：30级）。',
+          '打各等级首杀丧尸、每日末日行者、挖掘点并喂养雪球。',
+          '手动加入 Doom Elite 集结（拒绝自动加入！）。'
+        ],
+        footerMotto: '❄️ 团结一致，我们就是冰雪中的烈焰！第二赛季冲鸭！ 🔥',
+        copyBtn: '📋 复制摘要发至联盟频道',
+        footerNote: '极地生存指南 • Last War S2（第一周）• 支持 GitHub Pages。',
+        toastWarm: '熔炉温暖模式：温暖且安全。',
+        toastBlizzard: '暴风雪警报！请紧靠联盟熔炉。',
+        toastDonate: '已向联盟熔炉捐赠 +1,000 煤炭！',
+        toastOverdriveOn: '超频已开启！热能保护穹顶扩大。',
+        toastOverdriveOff: '超频已关闭。',
+        toastPowerOff: '熔炉已关闭，小心结冰！',
+        toastPowerOn: '熔炉已重新开启。',
+        toastReset: '清单已重置。',
+        toastComplete: '100%完成！你已做好S2准备。',
+        toastCopied: '摘要已复制！快粘贴到联盟聊天吧。',
+        summaryText: '❄️🔥 第一周要点总结 - LAST WAR S2 🔥❄️\n1) 第1天迁到联盟熔炉旁，每天捐煤炭。\n2) 钛合金工厂先升15级解锁下一座（每级+720/小时）。\n3) 升级高温熔炉冲30级（抗性+解锁+15%军事建筑）。\n4) 刷首杀丧尸、每日行者、挖掘点并喂雪球。\n🚨 DOOM ELITE：活跃玩家手动填集结，别用自动！'
+      }
+    };
+
+    /* ==========================================================================
+       2. STATE MANAGEMENT
+       ========================================================================== */
+    const LANG_STORAGE_KEY = 'lastwar_s2_lang_v1';
+    const CHK_STORAGE_KEY = 'lastwar_s2_checklist_v2';
+
+    let currentLang = 'es';
+    try {
+      const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+      if (savedLang && TRANSLATIONS[savedLang]) currentLang = savedLang;
+    } catch (e) {}
+
+    let checkedState = [false, false, false, false, false, false];
+    try {
+      const savedChk = JSON.parse(localStorage.getItem(CHK_STORAGE_KEY));
+      if (Array.isArray(savedChk) && savedChk.length === 6) checkedState = savedChk;
+    } catch (e) {}
+
+    let isBlizzard = false;
+    let coalReserve = 1050000;
+    let furnaceOn = true;
+    let isOverdrive = false;
+    let currentTemp = 11.5;
+
+    /* ==========================================================================
+       3. TOAST HELPER (NO ALERT/CONFIRM)
+       ========================================================================== */
+    let toastTimeout = null;
+    function showToast(msg, icon = '🔥') {
+      const el = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    /* ==========================================================================
+       4. LANGUAGE SWITCHING & RTL SUPPORT
+       ========================================================================== */
+    function renderLangButtons() {
+      const list = document.getElementById('langList');
+      list.innerHTML = '';
+      LANGUAGES.forEach(l => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lang-btn' + (l.code === currentLang ? ' active' : '');
+        btn.textContent = `${l.flag} ${l.name}`;
+        btn.setAttribute('aria-selected', l.code === currentLang ? 'true' : 'false');
+        btn.addEventListener('click', () => setLanguage(l.code));
+        list.appendChild(btn);
+      });
+    }
+
+    function fillList(id, items, goldIndex = -1) {
+      const ul = document.getElementById(id);
+      ul.innerHTML = '';
+      items.forEach((text, i) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        if (i === goldIndex) li.className = 'gold-rule';
+        ul.appendChild(li);
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!TRANSLATIONS[lang]) return;
+      currentLang = lang;
+      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (e) {}
+
+      // Set HTML lang & RTL direction for Arabic
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      const t = TRANSLATIONS[lang];
+      document.title = t.pageTitle;
+
+      // Update all data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) el.textContent = t[key];
+      });
+
+      // Weather button label
+      document.getElementById('weatherLabel').textContent = isBlizzard ? t.modeBlizzard : t.modeWarm;
+
+      // Lists
+      fillList('titUsesList', t.titUses);
+      fillList('titGetList', t.titGet);
+      fillList('coalUsesList', t.coalUses);
+      fillList('coalGetList', t.coalGet);
+      fillList('b1List', t.b1Points, 1);
+      fillList('b2List', t.b2Points);
+      fillList('b3List', t.b3Points);
+      fillList('afPointsList', t.afPoints);
+      fillList('afReasonsList', t.afReasons);
+
+      // Factory labels
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('fLabel' + i).textContent = `${t.factoryWord} ${i}`;
+      }
+      document.getElementById('fLabel5').textContent = t.factory5Word;
+
+      renderLangButtons();
+      updateTitaniumCalc();
+      renderFurnace();
+      renderChecklist();
+    }
+
+    /* ==========================================================================
+       5. INTERACTIVE TITANIUM CALCULATOR
+       ========================================================================== */
+    const passToggle = document.getElementById('passToggle');
+    const boxF5 = document.getElementById('box-f5');
+
+    function updateTitaniumCalc() {
+      const t = TRANSLATIONS[currentLang];
+      const hasPass = passToggle.checked;
+      boxF5.classList.toggle('hidden', !hasPass);
+
+      let totalLevels = 0;
+      for (let i = 1; i <= 5; i++) {
+        const val = parseInt(document.getElementById('slider-f' + i).value, 10);
+        document.getElementById('val-f' + i).textContent = val;
+        if (i < 5 || hasPass) totalLevels += val;
+
+        if (i <= 4) {
+          const badge = document.getElementById('badge-f' + i);
+          if (val >= 15) {
+            badge.textContent = i < 4 ? t.unlockNext : t.unlockDone;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+      }
+
+      const perHour = totalLevels * 720;
+      const perDay = perHour * 24;
+      document.getElementById('totalHour').textContent = perHour.toLocaleString();
+      document.getElementById('totalDay').textContent = perDay.toLocaleString();
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('slider-f' + i).addEventListener('input', updateTitaniumCalc);
+    }
+    passToggle.addEventListener('change', updateTitaniumCalc);
+
+    /* ==========================================================================
+       6. INTERACTIVE ALLIANCE FURNACE SIMULATOR
+       ========================================================================== */
+    function renderFurnace() {
+      const t = TRANSLATIONS[currentLang];
+      const badge = document.getElementById('furnaceStatusBadge');
+      const powerBtn = document.getElementById('powerBtn');
+      const overdriveBtn = document.getElementById('overdriveBtn');
+      const dome = document.getElementById('heatDomeCircle');
+      const topFlame = document.getElementById('furnaceTopFlame');
+      const topInner = document.getElementById('furnaceTopInner');
+      const flameCore = document.getElementById('furnaceFlameCore');
+
+      let displayTemp = furnaceOn ? (isOverdrive ? Math.min(20, currentTemp + 4.5) : currentTemp) : 0;
+
+      if (!furnaceOn) {
+        badge.textContent = t.simOffStatus;
+        badge.className = 'status-pill off';
+        powerBtn.textContent = t.simPowerOff;
+        overdriveBtn.classList.remove('active-overdrive');
+        dome.setAttribute('r', '20');
+        dome.setAttribute('opacity', '0.08');
+        topFlame.setAttribute('opacity', '0.15');
+        topInner.setAttribute('opacity', '0.15');
+        flameCore.setAttribute('opacity', '0.15');
+      } else if (isOverdrive) {
+        badge.textContent = t.simOverdriveStatus;
+        badge.className = 'status-pill overdrive';
+        powerBtn.textContent = t.simPowerOn;
+        overdriveBtn.classList.add('active-overdrive');
+        dome.setAttribute('r', '96');
+        dome.setAttribute('opacity', '1');
+        dome.setAttribute('stroke-width', '3.5');
+        topFlame.setAttribute('opacity', '1');
+        topInner.setAttribute('opacity', '1');
+        flameCore.setAttribute('opacity', '1');
+      } else {
+        badge.textContent = t.simBurning;
+        badge.className = 'status-pill';
+        powerBtn.textContent = t.simPowerOn;
+        overdriveBtn.classList.remove('active-overdrive');
+        dome.setAttribute('r', '72');
+        dome.setAttribute('opacity', '0.82');
+        dome.setAttribute('stroke-width', '2');
+        topFlame.setAttribute('opacity', '0.95');
+        topInner.setAttribute('opacity', '0.95');
+        flameCore.setAttribute('opacity', '0.95');
+      }
+
+      document.getElementById('tempDisplay').textContent = displayTemp.toFixed(1);
+      document.getElementById('coalCount').textContent = coalReserve.toLocaleString();
+
+      // Burn time based on 720/min
+      const totalMins = Math.floor(coalReserve / 720);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      document.getElementById('burnTime').textContent = `${hrs}h ${mins}m`;
+
+      const coalPct = Math.min(100, Math.round((coalReserve / 1600000) * 100));
+      document.getElementById('coalBar').style.width = coalPct + '%';
+
+      // Gauge needle (-90 to +90 deg) & arc (251 to 0)
+      const clamped = Math.max(0, Math.min(20, displayTemp));
+      const angle = -90 + (clamped / 20) * 180;
+      document.getElementById('gaugeNeedle').style.transform = `rotate(${angle}deg)`;
+      document.getElementById('gaugeArc').style.strokeDashoffset = 251 - (clamped / 20) * 251;
+    }
+
+    document.getElementById('donateCoalBtn').addEventListener('click', () => {
+      coalReserve += 1000;
+      if (furnaceOn) currentTemp = Math.min(15.5, currentTemp + 0.3);
+      renderFurnace();
+      showToast(TRANSLATIONS[currentLang].toastDonate, '🔥');
+    });
+
+    document.getElementById('powerBtn').addEventListener('click', () => {
+      furnaceOn = !furnaceOn;
+      if (!furnaceOn) isOverdrive = false;
+      renderFurnace();
+      const t = TRANSLATIONS[currentLang];
+      showToast(furnaceOn ? t.toastPowerOn : t.toastPowerOff, furnaceOn ? '🔥' : '❄️');
+    });
+
+    document.getElementById('overdriveBtn').addEventListener('click', () => {
+      if (!furnaceOn) furnaceOn = true;
+      isOverdrive = !isOverdrive;
+      renderFurnace();
+      const t = TRANSLATIONS[currentLang];
+      showToast(isOverdrive ? t.toastOverdriveOn : t.toastOverdriveOff, '⚡');
+    });
+
+    /* ==========================================================================
+       7. INTERACTIVE CHECKLIST + CONFETTI
+       ========================================================================== */
+    function renderChecklist() {
+      const t = TRANSLATIONS[currentLang];
+      const container = document.getElementById('checklistItems');
+      container.innerHTML = '';
+
+      t.chkItems.forEach((text, idx) => {
+        const isDone = checkedState[idx];
+        const label = document.createElement('label');
+        label.className = 'check-item' + (isDone ? ' done' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isDone;
+
+        const span = document.createElement('span');
+        span.innerHTML = `<strong style="color: var(--heat);">${idx + 1}.</strong> ${text}`;
+
+        cb.addEventListener('change', () => {
+          const prev = checkedState.filter(Boolean).length;
+          checkedState[idx] = cb.checked;
+          try { localStorage.setItem(CHK_STORAGE_KEY, JSON.stringify(checkedState)); } catch (e) {}
+          renderChecklist();
+
+          const now = checkedState.filter(Boolean).length;
+          if (now === 6 && prev < 6) {
+            launchConfetti();
+            showToast(TRANSLATIONS[currentLang].toastComplete, '🎉');
+          }
+        });
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+
+      const doneCount = checkedState.filter(Boolean).length;
+      document.getElementById('checkProgressText').textContent = `${doneCount}/6`;
+      document.getElementById('checkProgressBar').style.width = `${Math.round((doneCount / 6) * 100)}%`;
+      document.getElementById('congratsBanner').classList.toggle('hidden', doneCount !== 6);
+    }
+
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+      checkedState = [false, false, false, false, false, false];
+      try { localStorage.setItem(CHK_STORAGE_KEY, JSON.stringify(checkedState)); } catch (e) {}
+      renderChecklist();
+      showToast(TRANSLATIONS[currentLang].toastReset, '🔄');
+    });
+
+    /* ==========================================================================
+       8. COPY SUMMARY BUTTON
+       ========================================================================== */
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const text = TRANSLATIONS[currentLang].summaryText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(TRANSLATIONS[currentLang].toastCopied, '📋');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    });
+
+    /* ==========================================================================
+       9. SNOW / BLIZZARD & CONFETTI CANVASES
+       ========================================================================== */
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      flakes = [];
+      const count = isBlizzard ? 175 : 65;
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * (isBlizzard ? 3.2 : 2.3) + 1,
+          vy: Math.random() * (isBlizzard ? 4.8 : 1.3) + 0.6,
+          vx: isBlizzard ? (Math.random() * 4 + 2.5) : (Math.random() * 0.8 - 0.4),
+          a: Math.random() * 0.6 + 0.25
+        });
+      }
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(224, 242, 254, ${f.a})`;
+        snowCtx.fill();
+
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > snowCanvas.height) { f.y = -4; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    document.getElementById('weatherToggle').addEventListener('click', () => {
+      isBlizzard = !isBlizzard;
+      document.body.classList.toggle('mode-blizzard', isBlizzard);
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('weatherIcon').textContent = isBlizzard ? '❄️' : '🔥';
+      document.getElementById('weatherLabel').textContent = isBlizzard ? t.modeBlizzard : t.modeWarm;
+      initSnow();
+      showToast(isBlizzard ? t.toastBlizzard : t.toastWarm, isBlizzard ? '❄️' : '🔥');
+    });
+
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confetti = [];
+    let confettiActive = false;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      confetti = [];
+      const colors = ['#FF7043', '#FFD54F', '#29B6F6', '#34D399', '#FFFFFF'];
+      for (let i = 0; i < 110; i++) {
+        confetti.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -10 - Math.random() * 100,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          vx: Math.random() * 4 - 2,
+          vy: Math.random() * 4 + 2.5,
+          rot: Math.random() * 360,
+          vr: Math.random() * 8 - 4
+        });
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y < confettiCanvas.height + 20) {
+          alive++;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.fillStyle = p.c;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        }
+      });
+      if (alive > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiActive = false;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    window.addEventListener('resize', resizeSnow);
+
+    window.onload = function () {
+      resizeSnow();
+      initSnow();
+      animateSnow();
+      setLanguage(currentLang);
+    };
+  </script>
+</body>
+</html>
