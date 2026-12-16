@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌪️ Tormenta del Desierto - Alianza CxC</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #000000;
+            background-image:
+                linear-gradient(rgba(12, 18, 30, 0.55), rgba(12, 18, 30, 0.55)),
+                url('fondo.jpeg');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                background-size: auto 85vh;
+            }
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: 15px auto;
+            background-color: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(8px);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+        }
+
+        .barra-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn-volver {
+            background-color: #334155;
+            color: #f8fafc;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-volver:hover { background-color: #475569; }
+
+        .selector-idioma {
+            background-color: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f97316;
+            margin: 10px 0 18px;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+        }
+
+        .mapa-box {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .mapa-box img {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 12px;
+            border: 2px solid #f97316;
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.28);
+            cursor: pointer;
+        }
+
+        .mapa-nota {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .bloque {
+            background-color: rgba(15, 23, 42, 0.72);
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .bloque.estrategia-1 { border-left-color: #22c55e; }
+        .bloque.estrategia-2 { border-left-color: #ef4444; }
+        .bloque.reglas { border-left-color: #facc15; }
+
+        .bloque h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #38bdf8;
+        }
+        .bloque.estrategia-1 h2 { color: #4ade80; }
+        .bloque.estrategia-2 h2 { color: #f87171; }
+        .bloque.reglas h2 { color: #facc15; }
+
+        .bloque ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .bloque li {
+            margin-bottom: 7px;
+        }
+
+        .cierre {
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(56, 189, 248, 0.15));
+            border: 1px solid rgba(249, 115, 22, 0.45);
+            font-weight: bold;
+        }
+
+        .cierre .lema {
+            font-size: 19px;
+            color: #fbbf24;
+            margin-top: 10px;
+        }
+
+        /* Soporte Árabe (RTL) */
+        body.rtl .contenedor { text-align: right; }
+        body.rtl .bloque { border-left: none; border-right: 4px solid #38bdf8; }
+        body.rtl .bloque.estrategia-1 { border-right-color: #22c55e; }
+        body.rtl .bloque.estrategia-2 { border-right-color: #ef4444; }
+        body.rtl .bloque.reglas { border-right-color: #facc15; }
+        body.rtl .bloque ul { padding-left: 0; padding-right: 20px; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="barra-superior">
+            <a href="index.html" class="btn-volver" id="btn-volver">⬅ Volver al Menú</a>
+            <select id="select-idioma" class="selector-idioma" onchange="cambiarIdioma(this.value)">
+                <option value="es">🇪🇸 Español</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="pt">🇧🇷 Português</option>
+                <option value="ar">🇸🇦 العربية</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="tr">🇹🇷 Türkçe</option>
+                <option value="id">🇮🇩 Indonesia</option>
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="te">🇮🇳 తెలుగు</option>
+                <option value="vi">🇻🇳 Tiếng Việt</option>
+            </select>
+        </div>
+
+        <h1 id="titulo">⚔️ CxC – ESTRATEGIA TORMENTA DEL DESIERTO</h1>
+
+        <div class="mapa-box">
+            <img src="mapa_tormenta.jpg" alt="CxC Desert Storm Battle Plan" onclick="window.open(this.src, '_blank')">
+            <div class="mapa-nota" id="mapa-nota">🔍 Toca el mapa para verlo en pantalla completa</div>
+        </div>
+
+        <div id="contenido"></div>
+    </div>
+
+    <script>
+        const textos = {
+            es: {
+                dir: "ltr",
+                volver: "⬅ Volver al Menú",
+                titulo: "⚔️ CxC – ESTRATEGIA TORMENTA DEL DESIERTO",
+                mapaNota: "🔍 Toca el mapa para verlo en pantalla completa",
+                html: `
+                    <div class="bloque">
+                        <p><strong>Compañeros de CxC:</strong></p>
+                        <p>Para afrontar el evento Tormenta del Desierto de manera organizada y aumentar nuestras posibilidades de victoria, estableceremos dos estrategias que se aplicarán dependiendo de la fuerza de nuestro oponente.</p>
+                        <p>El éxito dependerá de nuestra coordinación, disciplina y capacidad para cumplir las funciones asignadas. Cada jugador tendrá una responsabilidad importante dentro del equipo.</p>
+                    </div>
+
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 ESTRATEGIA 1: CONTROL Y OCUPACIÓN DEL MAPA</h2>
+                        <p>Cuando nos enfrentemos a un oponente de fuerza similar o que podamos disputar territorialmente, dividiremos nuestra alianza en <strong>5 equipos</strong>, identificados con diferentes colores, cuya misión será cubrir y controlar todas las áreas del mapa. Adicionalmente, tendremos un <strong>sexto grupo de libre movimiento</strong>, conformado por nuestros jugadores más fuertes.</p>
+                        <p><strong>Funciones de los equipos:</strong></p>
+                        <ul>
+                            <li><strong>Equipos 1 al 5:</strong> Cada equipo deberá concentrarse en las zonas y edificios que tenga asignados, cumpliendo su misión de ocupación, defensa y control territorial.</li>
+                            <li><strong>Equipo 6 – Libre movimiento:</strong> Los jugadores más fuertes tendrán la responsabilidad de desplazarse por el mapa para reforzar, defender y brindar apoyo a los edificios que estén bajo presión.</li>
+                        </ul>
+                        <p>Una vez habilitado el <strong>Silo Nuclear</strong>, el equipo de libre movimiento deberá concentrar su apoyo exclusivamente en los siguientes objetivos prioritarios:</p>
+                        <ul>
+                            <li><strong>Silo Nuclear</strong></li>
+                            <li><strong>Refinería I</strong></li>
+                            <li><strong>Refinería II</strong></li>
+                        </ul>
+                        <p>Estos edificios serán nuestra prioridad debido a su mayor aporte de puntos. Los demás jugadores deberán continuar cumpliendo estrictamente las tareas asignadas a sus respectivos equipos.</p>
+                    </div>
+
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 ESTRATEGIA 2: DEFENSA Y CONCENTRACIÓN DE FUERZAS</h2>
+                        <p>Si nuestro oponente es considerablemente más fuerte y no contamos con condiciones favorables para disputar todo el mapa, cambiaremos nuestra estrategia. Evitaremos dispersar nuestras fuerzas y concentraremos la mayor parte de nuestra capacidad de combate en asegurar y mantener dos objetivos fundamentales:</p>
+                        <ul>
+                            <li><strong>Silo Nuclear</strong></li>
+                            <li><strong>Refinería I</strong></li>
+                        </ul>
+                        <p><strong>Funciones de los equipos:</strong></p>
+                        <ul>
+                            <li><strong>Equipo 6 – Libre movimiento:</strong> Deberá concentrar todos sus esfuerzos en apoyar, ocupar y defender el Silo Nuclear y la Refinería I.</li>
+                            <li><strong>Equipos 1 al 5:</strong> Su objetivo principal será conseguir y mantener el control de los <strong>hospitales</strong>. No deberán dispersar sus fuerzas intentando ocupar otros edificios.</li>
+                        </ul>
+                        <p>La finalidad de esta estrategia es concentrar nuestra capacidad de combate en los objetivos prioritarios y asegurar una puntuación competitiva, evitando enfrentamientos innecesarios y pérdidas de tropas.</p>
+                    </div>
+
+                    <div class="bloque reglas">
+                        <h2>📜 REGLAS GENERALES PARA TODOS LOS INTEGRANTES</h2>
+                        <ul>
+                            <li>Cada jugador debe conocer su equipo, color y función antes de comenzar el evento.</li>
+                            <li>Es fundamental seguir las instrucciones de los líderes y responsables de cada equipo.</li>
+                            <li>No debemos abandonar las posiciones asignadas sin autorización o necesidad estratégica.</li>
+                            <li>Los jugadores de libre movimiento deberán priorizar los objetivos establecidos según la estrategia seleccionada.</li>
+                            <li>La comunicación y la coordinación serán fundamentales para responder a los movimientos del enemigo.</li>
+                            <li>Una vez definida la estrategia, todos debemos trabajar bajo el mismo plan. Evitemos actuar individualmente.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cierre">
+                        <p>CxC necesita trabajar como una sola unidad. No importa si somos jugadores grandes o pequeños, cada integrante tiene una función que puede marcar la diferencia. La victoria no depende únicamente de nuestra fuerza, sino de nuestra organización, disciplina y capacidad para ejecutar una estrategia en conjunto.</p>
+                        <p>¡Juguemos inteligentemente, apoyémonos entre todos y luchemos por la victoria de CxC!</p>
+                        <div class="lema">⚔️ ¡UNIDOS SOMOS CxC!</div>
+                    </div>
+                `
+            },
+            en: {
+                dir: "ltr",
+                volver: "⬅ Back to Menu",
+                titulo: "⚔️ CxC – DESERT STORM STRATEGY",
+                mapaNota: "🔍 Tap the map to view full screen",
+                html: `
+                    <div class="bloque">
+                        <p><strong>CxC Teammates:</strong></p>
+                        <p>To approach the Desert Storm event in an organized way and maximize our chances of victory, we will use two strategies depending on our opponent's strength.</p>
+                        <p>Success depends on our coordination, discipline, and ability to fulfill assigned roles. Every player has an important responsibility within the team.</p>
+                    </div>
+
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 STRATEGY 1: MAP CONTROL & OCCUPATION</h2>
+                        <p>When facing an opponent of similar strength or one we can contest territorially, we will divide the alliance into <strong>5 color-coded teams</strong> to cover and control all map areas, plus a <strong>6th free-movement group</strong> made up of our strongest players.</p>
+                        <p><strong>Team Roles:</strong></p>
+                        <ul>
+                            <li><strong>Teams 1 to 5:</strong> Focus on your assigned zones and buildings, handling occupation, defense, and territorial control.</li>
+                            <li><strong>Team 6 – Free Movement:</strong> Strongest players move across the map to reinforce, defend, and support buildings under pressure.</li>
+                        </ul>
+                        <p>Once the <strong>Nuclear Silo</strong> opens, the free-movement team must focus exclusively on these priority targets:</p>
+                        <ul>
+                            <li><strong>Nuclear Silo</strong></li>
+                            <li><strong>Refinery I</strong></li>
+                            <li><strong>Refinery II</strong></li>
+                        </ul>
+                        <p>These buildings are our top priority due to their high point output. All other players must strictly continue fulfilling their assigned team tasks.</p>
+                    </div>
+
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 STRATEGY 2: DEFENSE & CONCENTRATION OF FORCES</h2>
+                        <p>If our opponent is significantly stronger and contesting the entire map is not favorable, we will switch strategy. We will avoid spreading out and focus most of our combat power on securing two core objectives:</p>
+                        <ul>
+                            <li><strong>Nuclear Silo</strong></li>
+                            <li><strong>Refinery I</strong></li>
+                        </ul>
+                        <p><strong>Team Roles:</strong></p>
+                        <ul>
+                            <li><strong>Team 6 – Free Movement:</strong> Focus all efforts on supporting, occupying, and defending the Nuclear Silo and Refinery I.</li>
+                            <li><strong>Teams 1 to 5:</strong> Your main objective is to capture and hold the <strong>Field Hospitals</strong>. Do not scatter forces trying to take other buildings.</li>
+                        </ul>
+                        <p>This strategy concentrates our combat power on priority targets to secure a competitive score while avoiding unnecessary fights and troop losses.</p>
+                    </div>
+
+                    <div class="bloque reglas">
+                        <h2>📜 GENERAL RULES FOR ALL MEMBERS</h2>
+                        <ul>
+                            <li>Every player must know their team, color, and role before the event starts.</li>
+                            <li>Follow the instructions of leaders and team captains at all times.</li>
+                            <li>Do not abandon assigned positions without authorization or strategic necessity.</li>
+                            <li>Free-movement players must prioritize the targets set by the active strategy.</li>
+                            <li>Communication and coordination are essential to react to enemy movements.</li>
+                            <li>Once the strategy is set, everyone works under the same plan. Avoid acting individually.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cierre">
+                        <p>CxC must work as one unit. Big or small, every member has a role that can make the difference. Victory depends not only on strength, but on organization, discipline, and teamwork.</p>
+                        <p>Let's play smart, support each other, and fight for CxC's victory!</p>
+                        <div class="lema">⚔️ UNITED WE ARE CxC!</div>
+                    </div>
+                `
+            },
+            pt: {
+                dir: "ltr",
+                volver: "⬅ Voltar ao Menu",
+                titulo: "⚔️ CxC – ESTRATÉGIA TEMPESTADE DO DESERTO",
+                mapaNota: "🔍 Toque no mapa para ver em tela cheia",
+                html: `
+                    <div class="bloque">
+                        <p><strong>Companheiros da CxC:</strong></p>
+                        <p>Para enfrentar o evento Tempestade do Deserto de forma organizada e aumentar nossas chances de vitória, definiremos duas estratégias aplicadas conforme a força do oponente.</p>
+                        <p>O sucesso dependerá da nossa coordenação, disciplina e cumprimento das funções designadas. Cada jogador tem um papel importante na equipe.</p>
+                    </div>
+
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 ESTRATÉGIA 1: CONTROLE E OCUPAÇÃO DO MAPA</h2>
+                        <p>Contra um oponente de força semelhante ou disputável, dividiremos a aliança em <strong>5 equipes</strong> identificadas por cores para cobrir todo o mapa, mais um <strong>6º grupo de livre movimentação</strong> com nossos jogadores mais fortes.</p>
+                        <p><strong>Funções das equipes:</strong></p>
+                        <ul>
+                            <li><strong>Equipes 1 a 5:</strong> Concentrar-se nas zonas e edifícios designados para ocupação, defesa e controle territorial.</li>
+                            <li><strong>Equipe 6 – Livre movimentação:</strong> Deslocar-se pelo mapa para reforçar, defender e apoiar edifícios sob pressão.</li>
+                        </ul>
+                        <p>Assim que o <strong>Silo Nuclear</strong> abrir, a equipe de livre movimentação focará exclusivamente nestes objetivos prioritários:</p>
+                        <ul>
+                            <li><strong>Silo Nuclear</strong></li>
+                            <li><strong>Refinaria I</strong></li>
+                            <li><strong>Refinaria II</strong></li>
+                        </ul>
+                        <p>Estes edifícios são prioridade pela alta pontuação. Os demais jogadores devem seguir estritamente as tarefas de suas equipes.</p>
+                    </div>
+
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 ESTRATÉGIA 2: DEFESA E CONCENTRAÇÃO DE FORÇAS</h2>
+                        <p>Se o oponente for muito mais forte, evitaremos dispersar tropas e concentraremos nossa força de combate em manter dois objetivos fundamentais:</p>
+                        <ul>
+                            <li><strong>Silo Nuclear</strong></li>
+                            <li><strong>Refinaria I</strong></li>
+                        </ul>
+                        <p><strong>Funções das equipes:</strong></p>
+                        <ul>
+                            <li><strong>Equipe 6 – Livre movimentação:</strong> Concentrar todos os esforços em ocupar e defender o Silo Nuclear e a Refinaria I.</li>
+                            <li><strong>Equipes 1 a 5:</strong> Objetivo principal é conquistar e manter o controle dos <strong>hospitais</strong>, sem dispersar forças em outros edifícios.</li>
+                        </ul>
+                        <p>O objetivo é garantir uma pontuação competitiva evitando confrontos desnecessários e perdas de tropas.</p>
+                    </div>
+
+                    <div class="bloque reglas">
+                        <h2>📜 REGRAS GERAIS PARA TODOS OS MEMBROS</h2>
+                        <ul>
+                            <li>Cada jogador deve conhecer sua equipe, cor e função antes do início do evento.</li>
+                            <li>Siga sempre as instruções dos líderes e responsáveis de cada equipe.</li>
+                            <li>Não abandone as posições designadas sem autorização ou necessidade estratégica.</li>
+                            <li>Jogadores de livre movimentação devem priorizar os objetivos da estratégia escolhida.</li>
+                            <li>Comunicação e coordenação são essenciais para reagir ao inimigo.</li>
+                            <li>Definida a estratégia, todos seguem o mesmo plano. Evite agir individualmente.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cierre">
+                        <p>A CxC precisa trabalhar como uma só unidade. Grandes ou pequenos, todos fazem a diferença. A vitória depende de organização, disciplina e estratégia em conjunto.</p>
+                        <p>Vamos jogar com inteligência, apoiar uns aos outros e lutar pela vitória da CxC!</p>
+                        <div class="lema">⚔️ UNIDOS SOMOS CxC!</div>
+                    </div>
+                `
+            },
+            ar: {
+                dir: "rtl",
+                volver: "⬅ العودة للقائمة",
+                titulo: "⚔️ CxC – استراتيجية عاصفة الصحراء",
+                mapaNota: "🔍 اضغط على الخريطة لعرضها بملء الشاشة",
+                html: `
+                    <div class="bloque">
+                        <p><strong>رفاق CxC:</strong></p>
+                        <p>لخوض حدث عاصفة الصحراء بشكل منظم وزيادة فرص الفوز، سنعتمد استراتيجيتين يتم تطبيقهما حسب قوة الخصم.</p>
+                        <p>النجاح يعتمد على التنسيق والانضباط وأداء المهام الموكلة لكل لاعب.</p>
+                    </div>
+
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 الاستراتيجية 1: السيطرة واحتلال الخريطة</h2>
+                        <p>عند مواجهة خصم مقارب في القوة، سنقسم التحالف إلى <strong>5 فرق ملونة</strong> لتغطية جميع مناطق الخريطة، بالإضافة إلى <strong>الفريق السادس (حركة حرة)</strong> ويضم أقوى اللاعبين.</p>
+                        <ul>
+                            <li><strong>الفرق 1 إلى 5:</strong> التركيز على المناطق والمباني المخصصة للاحتلال والدفاع.</li>
+                            <li><strong>الفريق 6 – الحركة الحرة:</strong> التحرك عبر الخريطة لدعم وتعزيز المباني تحت الضغط.</li>
+                        </ul>
+                        <p>بمجرد فتح <strong>الصومعة النووية</strong>، يركز فريق الحركة الحرة حصرياً على:</p>
+                        <ul>
+                            <li><strong>الصومعة النووية (Nuclear Silo)</strong></li>
+                            <li><strong>المصفاة I (Refinery I)</strong></li>
+                            <li><strong>المصفاة II (Refinery II)</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 الاستراتيجية 2: الدفاع وتركيز القوات</h2>
+                        <p>إذا كان الخصم أقوى بكثير، سنتجنب تشتيت القوات ونركز قدرتنا القتالية على هدفين أساسيين:</p>
+                        <ul>
+                            <li><strong>الصومعة النووية</strong></li>
+                            <li><strong>المصفاة I</strong></li>
+                        </ul>
+                        <ul>
+                            <li><strong>الفريق 6 – الحركة الحرة:</strong> تركيز كل الجهود لدعم والدفاع عن الصومعة النووية والمصفاة I.</li>
+                            <li><strong>الفرق 1 إلى 5:</strong> الهدف الرئيسي هو السيطرة على <strong>المستشفيات</strong> والحفاظ عليها دون التشتت لمبانٍ أخرى.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque reglas">
+                        <h2>📜 القواعد العامة لجميع الأعضاء</h2>
+                        <ul>
+                            <li>يجب على كل لاعب معرفة فريقه ولونه ودوره قبل بدء الحدث.</li>
+                            <li>اتباع تعليمات القادة ومسؤولي الفرق بشكل كامل.</li>
+                            <li>عدم مغادرة المواقع المخصصة بدون إذن أو ضرورة استراتيجية.</li>
+                            <li>على لاعبي الحركة الحرة الالتزام بالأهداف ذات الأولوية حسب الاستراتيجية.</li>
+                            <li>التواصل والتنسيق أساسيان للرد على تحركات العدو.</li>
+                            <li>العمل كخطة واحدة وتجنب اللعب الفردي.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cierre">
+                        <p>يحتاج CxC للعمل كوحدة واحدة. كل عضو له دور يصنع الفارق. النصر يعتمد على التنظيم والانضباط والعمل الجماعي.</p>
+                        <div class="lema">⚔️ متحدون نحن CxC!</div>
+                    </div>
+                `
+            },
+            ru: {
+                dir: "ltr",
+                volver: "⬅ Назад в меню",
+                titulo: "⚔️ CxC – СТРАТЕГИЯ «БУРЯ В ПУСТЫНЕ»",
+                mapaNota: "🔍 Нажмите на карту, чтобы открыть на весь экран",
+                html: `
+                    <div class="bloque">
+                        <p><strong>Бойцы CxC:</strong></p>
+                        <p>Чтобы провести «Бурю в Пустыне» организованно и повысить шансы на победу, мы используем две стратегии в зависимости от силы противника. Успех зависит от координации и дисциплины каждого игрока.</p>
+                    </div>
+
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 СТРАТЕГИЯ 1: КОНТРОЛЬ И ЗАХВАТ КАРТЫ</h2>
+                        <p>Против равного соперника делим альянс на <strong>5 цветных команд</strong> для контроля всех зон карты и <strong>6-ю группу свободного перемещения</strong> из самых сильных игроков.</p>
+                        <ul>
+                            <li><strong>Команды 1–5:</strong> Захват, оборона и удержание назначенных зон и зданий.</li>
+                            <li><strong>Команда 6 – Свободное перемещение:</strong> Перемещение по карте для усиления и защиты зданий под давлением.</li>
+                        </ul>
+                        <p>После открытия <strong>Ядерной шахты</strong> команда 6 фокусируется исключительно на приоритетных целях:</p>
+                        <ul>
+                            <li><strong>Ядерная шахта (Nuclear Silo)</strong></li>
+                            <li><strong>Нефтеперерабатывающий завод I (Refinery I)</strong></li>
+                            <li><strong>Нефтеперерабатывающий завод II (Refinery II)</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 СТРАТЕГИЯ 2: ОБОРОНА И КОНЦЕНТРАЦИЯ СИЛ</h2>
+                        <p>Если противник значительно сильнее, не распыляем силы и концентрируемся на двух ключевых целях:</p>
+                        <ul>
+                            <li><strong>Ядерная шахта</strong></li>
+                            <li><strong>Завод I (Refinery I)</strong></li>
+                        </ul>
+                        <ul>
+                            <li><strong>Команда 6 – Свободное перемещение:</strong> Все силы на захват и оборону Ядерной шахты и Завода I.</li>
+                            <li><strong>Команды 1–5:</strong> Главная цель — захват и удержание <strong>госпиталей</strong>. Не распыляться на другие здания.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bloque reglas">
+                        <h2>📜 ОБЩИЕ ПРАВИЛА ДЛЯ ВСЕХ</h2>
+                        <ul>
+                            <li>Каждый игрок должен знать свою команду, цвет и задачу до начала события.</li>
+                            <li>Строго следовать указаниям лидеров и командиров команд.</li>
+                            <li>Не покидать назначенные позиции без разрешения или стратегической необходимости.</li>
+                            <li>Игроки свободного перемещения соблюдают приоритеты выбранной стратегии.</li>
+                            <li>Связь и координация критически важны для реакции на врага.</li>
+                            <li>Работаем по единому плану — никаких одиночных действий.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cierre">
+                        <p>CxC должен действовать как единое целое. Каждый игрок важен. Победа зависит от организации и дисциплины.</p>
+                        <div class="lema">⚔️ ВМЕСТЕ МЫ — CxC!</div>
+                    </div>
+                `
+            },
+            ja: {
+                dir: "ltr",
+                volver: "⬅ メニューに戻る",
+                titulo: "⚔️ CxC – 砂漠の嵐 戦略ガイド",
+                mapaNota: "🔍 マップをタップして拡大表示",
+                html: `
+                    <div class="bloque">
+                        <p><strong>CxCメンバーへ:</strong></p>
+                        <p>砂漠の嵐で勝利するため、相手の強さに応じた2つの戦略を使い分けます。勝利の鍵は連携・規律・各自の役割遂行です。</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 戦略1：マップ制圧と領域確保</h2>
+                        <p>互角の相手に対しては、同盟を<strong>5つの色別チーム</strong>に分けてマップ全体を制圧し、最強メンバーで<strong>第6グループ（遊撃隊）</strong>を編成します。</p>
+                        <ul>
+                            <li><strong>チーム1〜5:</strong> 担当エリアと施設の占領・防衛に集中。</li>
+                            <li><strong>チーム6（遊撃隊）:</strong> マップ全域を移動し、攻撃を受けている施設を援護・防衛。</li>
+                        </ul>
+                        <p><strong>核サイロ</strong>開放後、遊撃隊は以下の最優先目標に集中します：</p>
+                        <ul>
+                            <li><strong>核サイロ (Nuclear Silo)</strong></li>
+                            <li><strong>製油所 I (Refinery I)</strong></li>
+                            <li><strong>製油所 II (Refinery II)</strong></li>
+                        </ul>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 戦略2：防衛と戦力集中</h2>
+                        <p>相手が格上の場合は戦力を分散せず、2つの重要目標に集中します：</p>
+                        <ul>
+                            <li><strong>核サイロ</strong> / <strong>製油所 I</strong></li>
+                            <li><strong>チーム6（遊撃隊）:</strong> 核サイロと製油所Iの占領・防衛に全力を注ぐ。</li>
+                            <li><strong>チーム1〜5:</strong> <strong>野戦病院</strong>の確保と維持に集中し、他施設へ分散しない。</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 全メンバー共通ルール</h2>
+                        <ul>
+                            <li>開始前に自分のチーム・色・役割を確認すること。</li>
+                            <li>リーダーおよび各チーム責任者の指示に従うこと。</li>
+                            <li>許可や戦略的理由なく担当配置を離れないこと。</li>
+                            <li>遊撃隊は選択された戦略の優先目標を徹底すること。</li>
+                            <li>単独行動を避け、全員で同じ作戦を実行すること。</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxCは一つのチームです。組織力と規律で勝利を掴みましょう！</p>
+                        <div class="lema">⚔️ 団結せよ CxC！</div>
+                    </div>
+                `
+            },
+            tr: {
+                dir: "ltr",
+                volver: "⬅ Menüye Dön",
+                titulo: "⚔️ CxC – ÇÖL FIRTINASI STRATEJİSİ",
+                mapaNota: "🔍 Tam ekran görmek için haritaya dokunun",
+                html: `
+                    <div class="bloque">
+                        <p><strong>CxC Üyeleri:</strong></p>
+                        <p>Çöl Fırtınası etkinliğinde zafer şansımızı artırmak için rakibin gücüne göre iki strateji uygulayacağız. Başarı koordinasyon, disiplin ve görev bilincine bağlıdır.</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 STRATEJİ 1: HARİTA KONTROLÜ VE İŞGAL</h2>
+                        <p>Denk rakiplere karşı ittifakı <strong>5 renkli takıma</strong> ayırıp tüm haritayı kontrol edeceğiz; en güçlü oyuncularımız <strong>6. Serbest Hareket Takımı</strong> olacak.</p>
+                        <ul>
+                            <li><strong>Takım 1–5:</strong> Atanan bölgeleri ve binaları işgal edip savunur.</li>
+                            <li><strong>Takım 6 – Serbest Hareket:</strong> Baskı altındaki binalara destek ve takviye sağlar.</li>
+                        </ul>
+                        <p><strong>Nükleer Silo</strong> açıldığında Takım 6 yalnızca şu öncelikli hedeflere odaklanır: <strong>Nükleer Silo, Rafineri I, Rafineri II</strong>.</p>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 STRATEJİ 2: SAVUNMA VE GÜÇ YOĞUNLAŞTIRMA</h2>
+                        <p>Rakip çok daha güçlüyse kuvvetlerimizi dağıtmadan <strong>Nükleer Silo</strong> ve <strong>Rafineri I</strong> hedeflerine odaklanırız.</p>
+                        <ul>
+                            <li><strong>Takım 6 – Serbest Hareket:</strong> Tüm gücüyle Nükleer Silo ve Rafineri I'i tutar.</li>
+                            <li><strong>Takım 1–5:</strong> Ana hedef <strong>hastaneleri</strong> ele geçirip korumaktır; başka binalara dağılmayın.</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 GENEL KURALLAR</h2>
+                        <ul>
+                            <li>Etkinlikten önce takımınızı, renginizi ve görevinizi bilin.</li>
+                            <li>Liderlerin ve takım sorumlularının talimatlarına uyun.</li>
+                            <li>İzin veya stratejik gerekçe olmadan pozisyonunuzu terk etmeyin.</li>
+                            <li>Bireysel hareket etmeyin, belirlenen plana birlikte uyun.</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxC tek bir yumruk gibi hareket etmeli. Akıllı oynayalım ve birlikte kazanalım!</p>
+                        <div class="lema">⚔️ BİRLİKTE CxC'YİZ!</div>
+                    </div>
+                `
+            },
+            id: {
+                dir: "ltr",
+                volver: "⬅ Kembali ke Menu",
+                titulo: "⚔️ CxC – STRATEGI BADAI GURUN",
+                mapaNota: "🔍 Ketuk peta untuk melihat layar penuh",
+                html: `
+                    <div class="bloque">
+                        <p><strong>Rekan-rekan CxC:</strong></p>
+                        <p>Untuk menghadapi Badai Gurun secara terorganisir, kita menggunakan dua strategi tergantung kekuatan lawan. Keberhasilan bergantung pada koordinasi dan disiplin tim.</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 STRATEGI 1: KONTROL & PENGUASAAN PETA</h2>
+                        <p>Melawan musuh yang seimbang, aliansi dibagi menjadi <strong>5 tim berwarna</strong> untuk menguasai peta, ditambah <strong>Tim 6 (Gerak Bebas)</strong> berisi pemain terkuat.</p>
+                        <ul>
+                            <li><strong>Tim 1–5:</strong> Fokus menguasai dan mempertahankan zona serta bangunan yang ditugaskan.</li>
+                            <li><strong>Tim 6 – Gerak Bebas:</strong> Berpindah membantu dan memperkuat bangunan yang diserang.</li>
+                        </ul>
+                        <p>Setelah <strong>Nuclear Silo</strong> terbuka, Tim 6 fokus penuh pada: <strong>Nuclear Silo, Refinery I, dan Refinery II</strong>.</p>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 STRATEGI 2: PERTAHANAN & KONSENTRASI KEKUATAN</h2>
+                        <p>Jika lawan jauh lebih kuat, jangan berpencar; fokuskan kekuatan tempur pada <strong>Nuclear Silo</strong> dan <strong>Refinery I</strong>.</p>
+                        <ul>
+                            <li><strong>Tim 6 – Gerak Bebas:</strong> Fokus penuh merebut dan mempertahankan Nuclear Silo & Refinery I.</li>
+                            <li><strong>Tim 1–5:</strong> Tujuan utama adalah menguasai dan mempertahankan <strong>Rumah Sakit (Field Hospitals)</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 ATURAN UMUM SEMUA ANGGOTA</h2>
+                        <ul>
+                            <li>Ketahui tim, warna, dan tugas Anda sebelum acara dimulai.</li>
+                            <li>Ikuti instruksi pemimpin dan kapten tim.</li>
+                            <li>Jangan meninggalkan posisi tanpa izin atau kebutuhan strategis.</li>
+                            <li>Hindari bermain sendiri; ikuti satu rencana bersama.</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxC harus bekerja sebagai satu kesatuan. Mari bermain cerdas dan raih kemenangan!</p>
+                        <div class="lema">⚔️ BERSATU KITA CxC!</div>
+                    </div>
+                `
+            },
+            ko: {
+                dir: "ltr",
+                volver: "⬅ 메뉴로 돌아가기",
+                titulo: "⚔️ CxC – 사막의 폭풍 전략 가이드",
+                mapaNota: "🔍 지도를 터치하면 전체 화면으로 볼 수 있습니다",
+                html: `
+                    <div class="bloque">
+                        <p><strong>CxC 연맹원 여러분:</strong></p>
+                        <p>사막의 폭풍 승리를 위해 상대 전력에 따라 두 가지 전략을 사용합니다. 승리는 조직력, 규율, 그리고 각자의 역할 수행에 달려 있습니다.</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 전략 1: 맵 장악 및 거점 점령</h2>
+                        <p>비슷한 전력의 상대에게는 연맹을 <strong>5개 색상 팀</strong>으로 나누어 맵 전체를 통제하고, 최강 전력으로 <strong>6팀(자유 이동)</strong>을 구성합니다.</p>
+                        <ul>
+                            <li><strong>1~5팀:</strong> 배정된 구역과 건물의 점령·방어에 집중.</li>
+                            <li><strong>6팀 (자유 이동):</strong> 공격받는 건물을 지원·방어하기 위해 기동.</li>
+                        </ul>
+                        <p><strong>핵 사일로</strong>가 열리면 6팀은 최우선 목표인 <strong>핵 사일로, 정유소 I, 정유소 II</strong>에 집중합니다.</p>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 전략 2: 방어 및 전력 집중</h2>
+                        <p>상대가 훨씬 강할 경우 전력을 분산하지 않고 <strong>핵 사일로</strong>와 <strong>정유소 I</strong> 두 곳에 집중합니다.</p>
+                        <ul>
+                            <li><strong>6팀 (자유 이동):</strong> 핵 사일로와 정유소 I 점령·방어에 총력 집중.</li>
+                            <li><strong>1~5팀:</strong> 다른 건물로 분산하지 말고 <strong>야전 병원</strong> 확보 및 유지에 집중.</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 전체 멤버 공통 규칙</h2>
+                        <ul>
+                            <li>시작 전 자신의 팀, 색상, 역할을 반드시 숙지하세요.</li>
+                            <li>리더 및 팀 담당자의 지시를 따르세요.</li>
+                            <li>허가나 전략적 필요 없이 배정 위치를 이탈하지 마세요.</li>
+                            <li>개인 행동을 피하고 정해진 하나의 계획대로 움직이세요.</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxC는 하나로 움직입니다. 지혜롭게 싸워 승리를 쟁취합시다!</p>
+                        <div class="lema">⚔️ 하나 된 CxC!</div>
+                    </div>
+                `
+            },
+            te: {
+                dir: "ltr",
+                volver: "⬅ మెనూకు తిరిగి వెళ్ళండి",
+                titulo: "⚔️ CxC – డెజర్ట్ స్టార్మ్ వ్యూహం",
+                mapaNota: "🔍 పూర్తి స్క్రీన్ కోసం మ్యాప్‌ను నొక్కండి",
+                html: `
+                    <div class="bloque">
+                        <p><strong>CxC సభ్యులకు:</strong></p>
+                        <p>డెజర్ట్ స్టార్మ్‌లో విజయం సాధించడానికి ప్రత్యర్థి బలాన్ని బట్టి రెండు వ్యూహాలను అమలు చేస్తాము. సమన్వయం మరియు క్రమశిక్షణే మన విజయానికి కీలకం.</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 వ్యూహం 1: మ్యాప్ నియంత్రణ & ఆక్రమణ</h2>
+                        <p>సమాన బలం ఉన్న ప్రత్యర్థితో పోరాడేటప్పుడు, అలయన్స్‌ను <strong>5 రంగుల జట్లుగా</strong> విభజిస్తాము మరియు బలమైన ఆటగాళ్లతో <strong>6వ ఫ్రీ-మూవ్‌మెంట్ జట్టు</strong>ను ఏర్పాటు చేస్తాము.</p>
+                        <ul>
+                            <li><strong>జట్లు 1–5:</strong> కేటాయించిన ప్రాంతాలు మరియు భవనాలను ఆక్రమించి రక్షించాలి.</li>
+                            <li><strong>జట్టు 6 (ఫ్రీ మూవ్‌మెంట్):</strong> ఒత్తిడిలో ఉన్న భవనాలకు మద్దతు ఇవ్వాలి.</li>
+                        </ul>
+                        <p><strong>న్యూక్లియర్ సైలో</strong> తెరిచిన తర్వాత, జట్టు 6 ప్రధానంగా <strong>న్యూక్లియర్ సైలో, రిఫైనరీ I, రిఫైనరీ II</strong> పై దృష్టి పెట్టాలి.</p>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 వ్యూహం 2: రక్షణ & బలగాల కేంద్రీకరణ</h2>
+                        <p>ప్రత్యర్థి చాలా బలంగా ఉంటే, బలగాలను విడదీయకుండా <strong>న్యూక్లియర్ సైలో</strong> మరియు <strong>రిఫైనరీ I</strong> పై దృష్టి పెడతాము.</p>
+                        <ul>
+                            <li><strong>జట్టు 6:</strong> న్యూక్లియర్ సైలో మరియు రిఫైనరీ I రక్షణపై పూర్తి దృష్టి.</li>
+                            <li><strong>జట్లు 1–5:</strong> ఇతర భవనాలకు వెళ్లకుండా <strong>ఆసుపత్రులను (Hospitals)</strong> నియంత్రించడంపై దృష్టి పెట్టాలి.</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 అందరికీ సాధారణ నియమాలు</h2>
+                        <ul>
+                            <li>ఈవెంట్ ప్రారంభానికి ముందే మీ జట్టు, రంగు మరియు పాత్ర తెలుసుకోండి.</li>
+                            <li>నాయకుల సూచనలను పాటించండి.</li>
+                            <li>అనుమతి లేకుండా కేటాయించిన స్థానాలను వదిలి వెళ్ళకండి.</li>
+                            <li>వ్యక్తిగతంగా కాకుండా అందరూ ఒకే ప్రణాళికతో పనిచేయండి.</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxC ఒకే యూనిట్‌గా పనిచేయాలి. తెలివిగా ఆడి విజయం సాధిద్దాం!</p>
+                        <div class="lema">⚔️ ఐక్యంగా మనమే CxC!</div>
+                    </div>
+                `
+            },
+            vi: {
+                dir: "ltr",
+                volver: "⬅ Quay lại Menu",
+                titulo: "⚔️ CxC – CHIẾN THUẬT BÃO SA MẠC",
+                mapaNota: "🔍 Chạm vào bản đồ để xem toàn màn hình",
+                html: `
+                    <div class="bloque">
+                        <p><strong>Đồng đội CxC:</strong></p>
+                        <p>Để tham gia Bão Sa Mạc có tổ chức và tăng cơ hội chiến thắng, chúng ta áp dụng 2 chiến thuật tùy theo sức mạnh đối thủ. Thành công phụ thuộc vào sự phối hợp và kỷ luật của mỗi thành viên.</p>
+                    </div>
+                    <div class="bloque estrategia-1">
+                        <h2>🟢 CHIẾN THUẬT 1: KIỂM SOÁT & CHIẾM ĐÓNG BẢN ĐỒ</h2>
+                        <p>Khi gặp đối thủ ngang sức, chia liên minh thành <strong>5 đội theo màu</strong> để kiểm soát toàn bản đồ, cùng <strong>Đội 6 (Di chuyển tự do)</strong> gồm những người chơi mạnh nhất.</p>
+                        <ul>
+                            <li><strong>Đội 1–5:</strong> Tập trung chiếm giữ và phòng thủ khu vực, công trình được giao.</li>
+                            <li><strong>Đội 6 – Di chuyển tự do:</strong> Cơ động hỗ trợ, phòng thủ các công trình bị tấn công.</li>
+                        </ul>
+                        <p>Khi <strong>Hầm Hạt Nhân (Nuclear Silo)</strong> mở, Đội 6 tập trung hoàn toàn vào 3 mục tiêu ưu tiên: <strong>Nuclear Silo, Refinery I và Refinery II</strong>.</p>
+                    </div>
+                    <div class="bloque estrategia-2">
+                        <h2>🔴 CHIẾN THUẬT 2: PHÒNG THỦ & TẬP TRUNG LỰC LƯỢNG</h2>
+                        <p>Nếu đối thủ mạnh hơn nhiều, tránh dàn trải lực lượng và tập trung toàn lực giữ 2 mục tiêu cốt lõi: <strong>Nuclear Silo</strong> và <strong>Refinery I</strong>.</p>
+                        <ul>
+                            <li><strong>Đội 6 – Di chuyển tự do:</strong> Dồn toàn lực chiếm và thủ Nuclear Silo cùng Refinery I.</li>
+                            <li><strong>Đội 1–5:</strong> Mục tiêu chính là chiếm và giữ các <strong>Bệnh viện dã chiến (Hospitals)</strong>, không dàn trải sang công trình khác.</li>
+                        </ul>
+                    </div>
+                    <div class="bloque reglas">
+                        <h2>📜 QUY TẮC CHUNG CHO TẤT CẢ THÀNH VIÊN</h2>
+                        <ul>
+                            <li>Nắm rõ đội, màu sắc và nhiệm vụ trước khi sự kiện bắt đầu.</li>
+                            <li>Tuân thủ hướng dẫn của lãnh đạo và đội trưởng.</li>
+                            <li>Không tự ý rời vị trí khi chưa có lệnh hoặc lý do chiến thuật.</li>
+                            <li>Phối hợp theo đúng kế hoạch chung, tránh hành động đơn lẻ.</li>
+                        </ul>
+                    </div>
+                    <div class="cierre">
+                        <p>CxC cần chiến đấu như một khối thống nhất. Chơi thông minh và cùng giành chiến thắng!</p>
+                        <div class="lema">⚔️ ĐOÀN KẾT LÀ CxC!</div>
+                    </div>
+                `
+            }
+        };
+
+        function cambiarIdioma(lang) {
+            if (!textos[lang]) lang = "es";
+            const t = textos[lang];
+            document.body.dir = t.dir;
+            document.body.classList.toggle("rtl", t.dir === "rtl");
+            document.getElementById("select-idioma").value = lang;
+            document.getElementById("btn-volver").textContent = t.volver;
+            document.getElementById("titulo").textContent = t.titulo;
+            document.getElementById("mapa-nota").textContent = t.mapaNota;
+            document.getElementById("contenido").innerHTML = t.html;
+        }
+
+        // Lee el idioma enviado desde index.html (?lang=es, en, pt, etc.)
+        const params = new URLSearchParams(window.location.search);
+        const langInicial = params.get("lang") || "es";
+        cambiarIdioma(langInicial);
+    </script>
+</body>
+</html>
