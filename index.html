@@ -8,6 +8,8 @@
     <!-- Librerías de Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- Librería para leer y crear archivos Excel (.xlsx / .csv) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 
     <style>
         * { box-sizing: border-box; }
@@ -420,6 +422,55 @@
                 background-position: center center;
             }
         }
+        .modal-fondo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+.modal-caja {
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    border-radius: 14px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    color: #f8fafc;
+}
+.modal-caja h2 { margin-top: 0; font-size: 18px; }
+.modal-select, .modal-file {
+    width: 100%;
+    padding: 9px;
+    margin: 8px 0 14px;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid #334155;
+    border-radius: 8px;
+}
+.preview-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+.preview-ok { color: #4ade80; }
+.preview-warn { color: #facc15; margin-top: 8px; }
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
     </style>
 </head>
 <body>
@@ -519,6 +570,7 @@
             <!-- Botones visibles solo para administradores -->
             <button class="btn-agregar solo-admin" onclick="agregarJugador()" id="btn-agregar-txt">➕ Nuevo Jugador</button>
             <button class="btn-reiniciar solo-admin" onclick="nuevaSemana()" id="btn-reiniciar-txt">🔄 Nueva Semana</button>
+            <button class="btn-agregar solo-admin" style="background-color: #0d9488;" onclick="abrirModalExcel()">📤 Importar Excel</button>
         </div>
 
         <div class="contenedor-tabla">
@@ -548,6 +600,43 @@
             </table>
         </div>
     </div>
+
+    <!-- MODAL IMPORTAR EXCEL (SOLO ADMIN) -->
+<div id="modal-excel" class="modal-fondo">
+    <div class="modal-caja">
+        <h2>📤 Importar Puntajes desde Excel</h2>
+
+        <label><strong>1. ¿Qué día o evento vas a cargar?</strong></label>
+        <select id="excel-columna" class="modal-select">
+            <option value="vs_0">⚔️ VS Día 1 (Lunes)</option>
+            <option value="vs_1">⚔️ VS Día 2 (Martes)</option>
+            <option value="vs_2">⚔️ VS Día 3 (Miércoles)</option>
+            <option value="vs_3">⚔️ VS Día 4 (Jueves)</option>
+            <option value="vs_4">⚔️ VS Día 5 (Viernes)</option>
+            <option value="vs_5">⚔️ VS Día 6 (Sábado)</option>
+            <option value="donacion">🔬 Donaciones (en k)</option>
+            <option value="marshall_0">🔥 Marshall 1 (Asistencia)</option>
+            <option value="marshall_1">🔥 Marshall 2 (Asistencia)</option>
+            <option value="marshall_2">🔥 Marshall 3 (Asistencia)</option>
+            <option value="marshall_3">🔥 Marshall 4 (Asistencia)</option>
+            <option value="tormenta">🌪️ Tormenta del Desierto</option>
+        </select>
+
+        <div style="margin-bottom: 12px;">
+            <button class="btn-exportar" onclick="descargarPlantillaExcel()">📥 Descargar Plantilla (.xlsx)</button>
+        </div>
+
+        <label><strong>2. Sube tu archivo Excel (.xlsx o .csv):</strong></label>
+        <input type="file" id="excel-archivo" class="modal-file" accept=".xlsx,.xls,.csv" onchange="procesarArchivoExcel(event)">
+
+        <div id="excel-preview" class="preview-box" style="display:none;"></div>
+
+        <div class="modal-acciones">
+            <button class="btn-borrar" onclick="cerrarModalExcel()">Cancelar</button>
+            <button id="btn-confirmar-excel" class="btn-agregar" style="display:none;" onclick="confirmarImportacionExcel()">✅ Confirmar y Guardar en la Nube</button>
+        </div>
+    </div>
+</div>
 
     <script>
         // =========================================================
@@ -1873,6 +1962,122 @@
             enlace.href = URL.createObjectURL(archivo);
             enlace.download = "Ranking_Alianza_CxC.csv";
             enlace.click();
+        }
+        // =========================================================
+        // 8. IMPORTACIÓN MASIVA DESDE EXCEL CON VISTA PREVIA
+        // =========================================================
+        let cambiosPendientes = [];
+
+        function abrirModalExcel() {
+            if (!esAdmin) return;
+            cambiosPendientes = [];
+            document.getElementById("excel-archivo").value = "";
+            document.getElementById("excel-preview").style.display = "none";
+            document.getElementById("btn-confirmar-excel").style.display = "none";
+            document.getElementById("modal-excel").style.display = "flex";
+        }
+
+        function cerrarModalExcel() {
+            document.getElementById("modal-excel").style.display = "none";
+        }
+
+        function descargarPlantillaExcel() {
+            const filas = [["Jugador", "Valor"]];
+            jugadores.forEach(j => filas.push([j.nombre, ""]));
+            const hoja = XLSX.utils.aoa_to_sheet(filas);
+            const libro = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(libro, hoja, "Plantilla");
+            XLSX.writeFile(libro, "Plantilla_CxC.xlsx");
+        }
+
+        function procesarArchivoExcel(evento) {
+            const archivo = evento.target.files[0];
+            if (!archivo) return;
+
+            const columna = document.getElementById("excel-columna").value;
+            const lector = new FileReader();
+
+            lector.onload = function(e) {
+                const datos = new Uint8Array(e.target.result);
+                const libro = XLSX.read(datos, { type: "array" });
+                const hoja = libro.Sheets[libro.SheetNames[0]];
+                const filas = XLSX.utils.sheet_to_json(hoja, { header: 1 });
+
+                cambiosPendientes = [];
+                const noEncontrados = [];
+
+                // Empezamos en fila 1 para saltar encabezados ("Jugador", "Valor")
+                for (let f = 1; f < filas.length; f++) {
+                    const fila = filas[f];
+                    if (!fila || !fila[0]) continue;
+
+                    const nombreExcel = String(fila[0]).trim();
+                    const valorCrudo = fila[1];
+                    if (valorCrudo === undefined || valorCrudo === null || String(valorCrudo).trim() === "") continue;
+
+                    const idx = jugadores.findIndex(j => j.nombre.trim().toLowerCase() === nombreExcel.toLowerCase());
+                    if (idx === -1) {
+                        noEncontrados.push(nombreExcel);
+                        continue;
+                    }
+
+                    let valorFinal;
+                    if (columna.startsWith("marshall_") || columna === "tormenta") {
+                        const txt = String(valorCrudo).trim().toLowerCase();
+                        valorFinal = (txt === "1" || txt === "si" || txt === "sí" || txt === "x" || txt === "true" || txt === "20" || txt === "45");
+                    } else {
+                        let num = parseFloat(String(valorCrudo).replace(/\s/g, "").replace(",", ".")) || 0;
+                        // Conversión automática si el puntaje viene completo (ej. 7200000 -> 7.2M o 45000 -> 45k)
+                        if (columna.startsWith("vs_") && num >= 10000) num = Number((num / 1000000).toFixed(2));
+                        if (columna === "donacion" && num >= 1000) num = Number((num / 1000).toFixed(1));
+                        valorFinal = num;
+                    }
+
+                    cambiosPendientes.push({ idx, nombre: jugadores[idx].nombre, valor: valorFinal });
+                }
+
+                // Mostrar vista previa
+                const preview = document.getElementById("excel-preview");
+                let html = `<div class="preview-ok"><strong>🟢 ${cambiosPendientes.length} jugadores listos para actualizar:</strong></div>`;
+                html += cambiosPendientes.slice(0, 15).map(c => `• ${c.nombre}: <strong>${c.valor}</strong>`).join("<br>");
+                if (cambiosPendientes.length > 15) html += `<br><em>... y ${cambiosPendientes.length - 15} jugadores más.</em>`;
+
+                if (noEncontrados.length > 0) {
+                    html += `<div class="preview-warn"><strong>⚠️ ${noEncontrados.length} nombres no encontrados en tu tabla (se omitirán):</strong><br>${noEncontrados.join(", ")}</div>`;
+                }
+
+                preview.innerHTML = html;
+                preview.style.display = "block";
+                document.getElementById("btn-confirmar-excel").style.display = cambiosPendientes.length > 0 ? "inline-block" : "none";
+            };
+
+            lector.readAsArrayBuffer(archivo);
+        }
+
+        function confirmarImportacionExcel() {
+            if (!esAdmin || cambiosPendientes.length === 0) return;
+            const columna = document.getElementById("excel-columna").value;
+
+            cambiosPendientes.forEach(c => {
+                const j = jugadores[c.idx];
+                if (columna.startsWith("vs_")) {
+                    const dia = parseInt(columna.split("_")[1]);
+                    if (!j.vs) j.vs = [0, 0, 0, 0, 0, 0];
+                    j.vs[dia] = c.valor;
+                } else if (columna.startsWith("marshall_")) {
+                    const ronda = parseInt(columna.split("_")[1]);
+                    if (!j.marshall) j.marshall = [false, false, false, false];
+                    j.marshall[ronda] = c.valor;
+                } else if (columna === "donacion") {
+                    j.donacion = c.valor;
+                } else if (columna === "tormenta") {
+                    j.tormenta = c.valor;
+                }
+            });
+
+            guardarEnNube();
+            cerrarModalExcel();
+            alert(`✅ ¡Listo! Se actualizaron ${cambiosPendientes.length} jugadores en la nube.`);
         }
     </script>
 </body>
